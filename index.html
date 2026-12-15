@@ -39,7 +39,9 @@ nav div{gap:clamp(16px,2.1vw,32px)}
 .job strong{color:#dcecff}
 @media(max-width:500px){.ceh{padding:17px;gap:14px}.ceh svg{width:34px}.ceh h3,.split .courses{font-size:19px}.credentials li{font-size:16px}}
 .credentials li:last-child{border:0;padding-bottom:0}
-.credentials small{display:block;margin-top:5px}
+.credentials span,.split .ceh p{display:block;color:var(--dim);margin:4px 0 0;font-size:15px}
+.credentials em{display:inline-block;margin-top:9px;color:#95ddff;background:#10273c;border:1px solid #27506d;padding:4px 10px;border-radius:6px;font:600 14px/1.5 Arial,sans-serif}
+@media(max-width:500px){.ceh{align-items:flex-start}.ceh svg{margin-top:5px}.credentials span,.split .ceh p{font-size:14px}}
 @media(max-width:960px){nav div{font-size:14px;gap:14px}.split{grid-template-columns:1fr 1.5fr}}
 @media(max-width:800px){.split{grid-template-columns:1fr}.skills,.split h2+p{max-width:none}nav.wrap{height:auto;flex-wrap:wrap;padding:14px 0;gap:14px}nav div{display:flex;order:3;width:100%;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;font-size:13px}.intro{padding-top:38px}.job h3,.degree h3{font-size:22px}}
 
@@ -55,7 +57,7 @@ nav div{gap:clamp(16px,2.1vw,32px)}
 <div class="intro"><span class="label">Engineer II · Bell Flight</span>
 <h1>Vijaya S Rao<b>.</b></h1>
 <div class="role">Cybersecurity &amp; Machine Learning</div>
-<p>I earned an M.Tech in Cyber Security and EC-Council’s Certified Ethical Hacker credential. I use Splunk to monitor security events and investigate incidents. At Bell Flight, I’ve also worked on AI and machine learning projects.</p>
+<p>I hold an M.Tech in Cyber Security and earned EC-Council’s CEH credential in 2024. I use Splunk to monitor security events and investigate incidents. At Bell Flight, I’ve also worked on AI and machine learning projects.</p>
 <div class="actions"><a class="btn primary" href="#experience">Experience <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a><a class="btn" href="https://github.com/vijayassrao"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 0a12 12 0 0 0-3.8 23.38c.6.11.82-.26.82-.58v-2.24c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.09 1.85 1.24 1.85 1.24 1.07 1.84 2.81 1.31 3.5 1 .1-.77.42-1.3.76-1.6-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.12-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.47 5.92.43.37.81 1.1.81 2.22v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 0"/></svg>GitHub <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg></a></div></div>
 <canvas width="1440" height="1200" aria-hidden="true"></canvas></div></section>
 <section class="wrap split" id="experience">
@@ -65,26 +67,28 @@ nav div{gap:clamp(16px,2.1vw,32px)}
 <div class="timeline">
 <div class="job"><h3>Engineer II · Bell Flight</h3><small>Mar 2026 – Present</small><p>Bengaluru, Karnataka, India</p></div>
 <div class="job"><h3>Engineer I · Bell Flight</h3><small>Feb 2024 – Mar 2026</small><p>After my internship, I joined Bell Flight full time as a data scientist, working on machine learning and AI applications.</p></div>
-<div class="job"><h3>Student Intern · Textron India</h3><small>16 Jan 2023 – 31 Jan 2024</small><p>My internship project in Textron’s Bell division was <strong>AI Concepts Evaluation</strong>. I also contributed to cybersecurity and machine learning projects and worked with Microsoft Power Apps.</p></div>
-<div class="job"><h3>Student Intern · Juego Studios</h3><small>13 Jan – 7 Feb 2020 · Mangaluru</small><p>I built a 2D endless runner in Unity. I also explored 3D modeling in Blender outside the internship.</p></div>
+<div class="job"><h3>Student Intern · Textron India</h3><small>16 Jan 2023 – 31 Jan 2024</small><p>My M.Tech internship project in Textron’s Bell division was <strong>AI Concepts Evaluation</strong>. I also contributed to cybersecurity and machine learning projects and worked with Microsoft Power Apps.</p></div>
+<div class="job"><h3>Unity Intern · Juego Studios</h3><small>13 Jan – 7 Feb 2020 · Mangaluru</small><p>I built a 2D endless runner in Unity. I also explored 3D modeling in Blender outside the internship.</p></div>
 </div></section>
 <section class="wrap split" id="certifications">
 <div><h2>Certifications<b>.</b></h2><p>I’m preparing for the OSCP to deepen my penetration testing skills.</p></div>
 <div>
 <div class="ceh">
 <svg viewBox="0 0 48 52" aria-hidden="true"><path d="M24 2 43 9v13q0 17-19 28Q5 39 5 22V9Z"/><path d="m15 25 6 6 13-14" stroke-width="3"/></svg>
-<div><small>EC-Council</small><h3>Certified Ethical Hacker (CEH)</h3></div>
+<div><small>EC-Council</small><h3>Certified Ethical Hacker (CEH)</h3><p>24 Oct 2024 – 1 Nov 2025</p></div>
 </div>
-<h3 class="courses">NPTEL Online Certification</h3>
+<h3 class="courses">NPTEL course certificates</h3>
 <ul class="credentials">
-<li>Cryptography and Network Security</li>
-<li>Artificial Intelligence&#58; Search Methods for Problem Solving</li>
-<li>Introduction to Machine Learning</li>
-<li>Programming Data Structures and Algorithms Using Python</li>
+<li><div><strong>Ethical Hacking</strong><span>IIT Kharagpur · Jan–Apr 2022 · 12 weeks</span><em>Elite + Silver · 83% · Top 5%</em></div></li>
+<li><div>Cryptography and Network Security<span>IIT Kharagpur · Jul–Oct 2022 · 12 weeks · Elite</span></div></li>
+<li><div>Computer Networks and Internet Protocol<span>IIT Kharagpur · Jan–Apr 2022 · 12 weeks · Elite</span></div></li>
+<li><div>Introduction to Machine Learning<span>IIT Kharagpur · Jul–Sep 2019 · 8 weeks · Elite</span></div></li>
+<li><div>Artificial Intelligence&#58; Search Methods for Problem Solving<span>IIT Madras · Jul–Oct 2019 · 12 weeks</span></div></li>
+<li><div>Programming Data Structures and Algorithms Using Python</div></li>
 </ul></div></section>
 <section class="wrap split" id="education"><h2>Education<b>.</b></h2><div>
 <div class="degree"><h3>M.Tech in Cyber Security</h3><p>University Visvesvaraya College of Engineering</p><small>Feb 2022 – Feb 2024</small></div>
-<div class="degree"><h3>B.E. in Information Science and Engineering</h3><p>Canara Engineering College<br>Visvesvaraya Technological University</p><small>Jun 2017 – Aug 2021</small></div>
+<div class="degree"><h3>B.E. in Information Science and Engineering</h3><p>Canara Engineering College<br>Visvesvaraya Technological University</p><small>Jun 2017 – Aug 2021</small><strong style="color:#95ddff">First Class with Distinction</strong></div>
 </div></section>
 <section class="wrap" id="projects"><div class="title"><h2>Selected projects<b>.</b></h2><a class="link" href="https://github.com/vijayassrao?tab=repositories">All repositories <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg></a></div>
 <div class="grid"><article><div class="art"><svg aria-hidden="true" viewBox="-150 -85 300 170"><path d="M-65-32v-17h18M65-32v-17H47M-65 32v17h18M65 32v17H47"/><path fill="#144977" d="M-38-18Q0-42 38-18V19Q0 47-38 19Z"/><path d="M-38-16C-68-44-54 12-38 17M38-16C68-44 54 12 38 17M-30-10Q0-23 30-10M-30 0Q0-10 30 0M-30 10Q0 7 30 10"/></svg></div><div class="copy"><small>TensorFlow · OpenCV · MobileNetV2</small><h3>Real-time face mask detection</h3><p>Our team built a two-stage detector that locates faces in images and live video, then classifies each face as masked or unmasked.</p><a class="link" href="https://github.com/vijayassrao/FaceMask_Detection" aria-label="View Real-time face mask detection on GitHub">View on GitHub <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg></a></div></article>
