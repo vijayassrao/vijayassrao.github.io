@@ -137,3 +137,14 @@ body{font-size:14px}
 @media(max-width:360px){.settings{gap:7px}.settings a{padding:6px 7px}#menu{font-size:12px;padding:0 12px}.btn{padding:10px 12px}}
 @media(min-width:1021px){#projects .inner{padding:12px 0}}
 @media(max-height:550px) and (orientation:landscape){.stage{display:grid;grid-template-columns:1fr 1fr}.rig{height:65vh}.role{font-size:3.8vh}h1{font-size:7vw}.actions{margin-top:14px}.btn{font-size:11px;padding:8px}.label{font-size:10px}}
+@font-face{font-family:Fraunces;src:url(assets/name.woff2);font-style:italic;font-weight:100 900;font-display:swap}
+.brand img{width:clamp(70px,8vw,118px);filter:drop-shadow(0 3px 5px #4c1559)}
+h1{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-variation-settings:"opsz" 110,"SOFT" 35;letter-spacing:-.045em;line-height:1.02;font-size:min(10.7vw,17.3vh);text-shadow:0 .024em #801969,0 .055em .12em #350b6b88}
+h1 span{font-weight:520}
+#portrait{width:clamp(56px,9vh,96px);aspect-ratio:1;object-fit:cover;border-radius:50%;padding:3px;background:linear-gradient(140deg,var(--gold),var(--pink),var(--mint))}
+#portrait:not([hidden])+i{display:none}
+#photo{width:min(94vw,460px);padding:24px}
+#photo input{max-width:100%}
+#photo input::file-selector-button{border:0;padding:10px;border-radius:8px;background:var(--gold);cursor:pointer}
+@media(max-width:760px),(max-aspect-ratio:4/5){h1{font-size:min(14.2vw,9vh)}.label{letter-spacing:.025em}#portrait{width:54px}}
+@media(max-height:550px) and (orientation:landscape){h1{font-size:6vw}}

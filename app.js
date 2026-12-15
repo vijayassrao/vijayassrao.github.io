@@ -62,7 +62,7 @@ all('.pager button').forEach((b,i)=>b.onclick=()=>step(i?1:-1))
 all('[data-shot]').forEach(b=>b.onclick=()=>showFile(b.dataset.shot,shots))
 const video=$('video')
 all('[data-film]').forEach(b=>b.onclick=()=>{
- const file='assets/sora'+b.dataset.film
+ const file='assets/swara'+b.dataset.film
  if(!video.src.endsWith(file+'.mp4')){
   video.poster=file+'.jpg';video.src=file+'.mp4'
   if(!window.still)video.animate([{transform:'perspective(800px) rotateY(-25deg) scale(.85)',opacity:.2},{}],{duration:450})
@@ -111,6 +111,7 @@ $('#next').onclick=()=>moveByScene(1)
 all('a[href^="#"]').forEach(a=>a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();route(a.hash)}})
 addEventListener('hashchange',()=>render())
 addEventListener('keydown',e=>{
+ if($("#photo").open)return
  if(viewer.open){if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);return}
  if(e.key==='Escape')return $('footer').classList.contains('open')?menu(false):route('#top')
  if(e.target.closest('video,.machine'))return
@@ -124,3 +125,27 @@ $('main').ontouchend=e=>{
  if(Math.abs(dx)>65&&Math.abs(dx)>2*Math.abs(e.changedTouches[0].clientY-touch.clientY))moveByScene(dx<0?1:-1)
 }
 render()
+
+// Published photo comes from the repository. A local preview never leaves the tab.
+const portrait=$('#portrait'), photo=$('#photo')
+function displayPortrait(url,preview=false){
+ const image=new Image()
+ image.onload=()=>{
+  portrait.src=url
+  portrait.hidden=false
+  if(preview)photo.close()
+ }
+ image.onerror=()=>{if(preview)$('#photo [role=status]').textContent='Please choose a readable JPG image.'}
+ image.src=url
+}
+displayPortrait('assets/profile.jpg')
+function photoOptions(){if(location.hash==='#photo'&&!photo.open)photo.showModal()}
+$('#photo button').onclick=()=>photo.close()
+photo.onclose=()=>history.replaceState(null,'','#top')
+$('#photo input').onchange=e=>{
+ const file=e.target.files[0]
+ if(file)displayPortrait(URL.createObjectURL(file),true)
+ e.target.value=''
+}
+addEventListener('hashchange',photoOptions)
+photoOptions()

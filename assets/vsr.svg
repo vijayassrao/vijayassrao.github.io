@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 58">
+<defs><linearGradient id="gleam" x2="0" y2="1"><stop stop-color="#fffbd1"/><stop offset=".48" stop-color="#ffde69"/><stop offset="1" stop-color="#ff78ae"/></linearGradient></defs>
+<g transform="translate(14 9) skewX(-13)" fill="url(#gleam)">
+<path d="M0 0H12L21 27 30 0H42L26 39H15Z"/>
+<path d="M80 0H55C38 0 36 22 51 23L65 24Q70 24 68 28Q67 30 63 30H36L32 39H65C82 39 85 17 69 15L55 14Q50 14 52 11Q53 9 56 9H76Z"/>
+<path fill-rule="evenodd" d="M84 0H109C126 0 128 21 114 25L126 39H112L102 26H95V39H84ZM95 9V17H108C114 17 114 9 108 9Z"/>
+</g>
+<path fill="#70fff1" d="M137 0Q138 11 148 12Q138 13 137 24Q136 13 126 12Q136 11 137 0Z"/>
+<path fill="#ff78ae" d="M4 57L73 50H125Z"/>
+</svg>
