@@ -13,14 +13,14 @@ const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:true,
 renderer.shadowMap.enabled=!low;renderer.shadowMap.type=T.PCFSoftShadowMap
 const root=new T.Group();scene.add(root)
 const unit=new T.Group();root.add(unit);unit.position.set(0,-2.07,-.6)
-scene.add(new T.HemisphereLight(0xfffffa,0xc3b7a6,1.65))
+scene.add(new T.HemisphereLight(0xfffffa,0xff67f4,1.65))
 function light(x,y,z,power,color){
  let l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l);return l}
 let sun=light(-5,9,6,2.05,0xfff9ed);sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:.1,far:30})
 sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.014;sun.shadow.bias=-.0002
-light(2,4,-6,2,0xfff8de)
-const shell=0xe2ddcf,edge=0xbab5a7,ink=0x242522,red=0xff5015
+light(2,4,-6,2,0x75faff)
+const shell=0xccacff,edge=0x8157d4,ink=0x242522,red=0xff2374
 function mesh(geo,mat,x,y,z,g=unit){
  let m=new T.Mesh(geo,mat);g.add(m);m.position.set(x,y,z);m.receiveShadow=m.castShadow=true;return m}
 const cache={}
@@ -36,7 +36,7 @@ function label(text,x,y,z,w,h,g=unit){
  let l=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:true}),x,y,z,g);l.castShadow=false;return l}
 box(0,.13,0,3.05,.26,2.42,.095,ink)
 box(0,.28,0,3.27,.31,2.54,.075,edge)
-box(0,2.19,-.12,3.42,3.77,2.49,.22,0xd0ccbd)
+box(0,2.19,-.12,3.42,3.77,2.49,.22,0xaa77ff)
 box(0,2.21,.93,3.48,3.81,.58,.17,ink)
 box(0,2.21,1.08,3.56,3.88,.54,.16)
 for(let side of [-1,1]){
@@ -66,7 +66,7 @@ box(0,0,0,3.89,.24,1.34,.085,shell,kb);box(0,.118,0,3.68,.046,1.16,.02,ink,kb)
 for(let row=0;row<5;row++)for(let i=0;i<16;i++){
  if(row==4&&i>3&&i<11)continue
  let wide=row==4&&i==3,hot=(!i&&!row)||(i==15&&row==2)
- let key=box(-1.695+.226*(wide?6.5:i),.198,(row-2)*.224,wide?1.787:.21,.14,.204,.032,hot?red:i<2||i>13||row==4?0xa49f93:0xf4efe0,kb)
+ let key=box(-1.695+.226*(wide?6.5:i),.198,(row-2)*.224,wide?1.787:.21,.14,.204,.032,hot?red:i<2||i>13||row==4?0xff70bb:0xf4efe0,kb)
 
  if(!wide)box(key.position.x,.269,key.position.z,.06,.004,.017,.001,hot?shell:0x716f68,kb)
 }
@@ -103,8 +103,8 @@ for(const group of [unit,kb]){
 let asleep=false
 let dirty=true;let mx=0,my=0,drag=0,dy=0,start=null,spin=0,last=0,time=0,scroll=0
 function display(t,mode){
- const c=ctx;let bg=c.createLinearGradient(0,0,130,512);bg.addColorStop(0,'#383c39');bg.addColorStop(.5,'#101313');bg.addColorStop(1,'#1a1918');c.fillStyle=bg;c.fillRect(0,0,640,512)
- c.fillStyle='#ff692e';c.shadowColor='#ff4400';c.shadowBlur=15
+ const c=ctx;let bg=c.createLinearGradient(0,0,130,512);bg.addColorStop(0,'#381a69');bg.addColorStop(.5,'#140f36');bg.addColorStop(1,'#1a103d');c.fillStyle=bg;c.fillRect(0,0,640,512)
+ c.fillStyle='#60fff7';c.shadowColor='#00ffee';c.shadowBlur=15
  if(mode===0){
  let blink=asleep||t%4.8>4.62;c.save();c.translate(320+mx*53,244+my*33+Math.sin(t*2)*7)
  for(let x of [-82,82])c.fillRect(x-25,blink?-38:-87,50,blink?8:99)
@@ -116,7 +116,7 @@ function display(t,mode){
  }else{
  for(let i=0;i<32;i++){let h=16+Math.abs(Math.sin(i*.34+t*3)*Math.cos(i*.1-t))*234;c.fillRect(82+i*15,249-h/2,10,h)}
  }
- c.shadowBlur=0;c.fillStyle='#ff884d';c.font='18px monospace';c.fillText(['VSR_OS','TERMINAL','WAVEFORM'][mode],36,468);c.fillText('0'+(mode+1)+'/03',539,468)
+ c.shadowBlur=0;c.fillStyle='#63eaff';c.font='18px monospace';c.fillText(['VSR_OS','TERMINAL','WAVEFORM'][mode],36,468);c.fillText('0'+(mode+1)+'/03',539,468)
  c.fillStyle='#0003';for(let i=0;i<512;i+=5)c.fillRect(0,i,640,2)
  texture.needsUpdate=true
 }
@@ -138,10 +138,10 @@ function frame(ms){
  scroll=window.still?0:scrollY/hero.offsetHeight
  spin=Math.max(0,spin-dt*1.18)
  let f=window.still?1:1-Math.exp(-dt*7)
- root.rotation.y+=(-.46+drag+(window.still?0:mx*.28+Math.sin(time*.85)*.04)+scroll*1.9-root.rotation.y)*f
+ root.rotation.y+=(-.46+drag+(window.still?0:mx*.28+Math.sin(time*.85)*.14)+scroll*1.9-root.rotation.y)*f
  unit.rotation.y=spin*spin*(3-2*spin)*tau
  root.rotation.x+=(dy+(window.still?0:my*.09)+scroll*.25-root.rotation.x)*f
- root.position.y=.22+scroll*.7
+ root.position.y=.22+(window.still?0:.12*Math.sin(time*1.8))
  root.position.x=-.08
  display(window.still?5:time,window.mode||0)
  renderer.render(scene,cam);dirty=false

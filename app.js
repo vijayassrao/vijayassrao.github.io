@@ -10,7 +10,7 @@ function beep(f=480){
 $('#sound').onclick=e=>{enabled=!enabled;e.currentTarget.innerHTML='<span>▂▅▃▆</span> Sound '+(enabled?'on':'off');beep()}
 function motion(state){
  window.still=state;document.body.classList.toggle('still',state)
- $('#motion').textContent=state?'> Play motion':'|| Pause motion'
+ $('#motion').textContent=state?'▷ Motion':'Ⅱ Motion'
  if(state)document.getAnimations().filter(a=>a.effect?.target!==$('#wipe')).forEach(a=>a.cancel())
 }
 motion(matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -38,10 +38,10 @@ all('article').forEach(card=>{
  card.style.setProperty('--ry',((e.clientX-r.x)/r.width-.5)*12+'deg')}
  card.onpointerleave=()=>card.removeAttribute('style')
 })
-const panel=$('#window'),pane=$('.pane'),hero=$('.hero'),viewer=$('#viewer')
+const viewer=$('#viewer')
 const docs={crypto:'Cryptography and Network Security',ml:'Introduction to Machine Learning',ai:'AI · Search Methods for Problem Solving',python:'Programming in Python',textron:'Textron India internship',juego:'Juego Studios internship',degree:'Provisional B.E. certificate'}
 const shots={game:'Naada Aata',home:'Live pitch map',practice:'Varisai practice'}
-let screen='game',collection=docs,selected
+let collection=docs,selected
 function showFile(key,group=docs){
  collection=group;selected=key
  const title=group[key],img=$('.paper img')
@@ -59,39 +59,68 @@ $('.paper img').onclick=()=>$('#zoom').click()
 $('#viewer .close').onclick=()=>viewer.close()
 function step(d){const keys=Object.keys(collection);showFile(keys[(keys.indexOf(selected)+d+keys.length)%keys.length],collection)}
 all('.pager button').forEach((b,i)=>b.onclick=()=>step(i?1:-1))
-function shot(key){
- screen=key;const img=$('.phone img');img.src='assets/'+key+'.png';img.alt=shots[key]
- all('[data-shot]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.shot===key))
- if(!window.still)img.animate([{transform:'translateX(12%)',opacity:.3},{transform:'none',opacity:1}],{duration:300})
+all('[data-shot]').forEach(b=>b.onclick=()=>showFile(b.dataset.shot,shots))
+const video=$('video')
+all('[data-film]').forEach(b=>b.onclick=()=>{
+ const file='assets/sora'+b.dataset.film
+ if(!video.src.endsWith(file+'.mp4')){
+  video.poster=file+'.jpg';video.src=file+'.mp4'
+  if(!window.still)video.animate([{transform:'perspective(800px) rotateY(-25deg) scale(.85)',opacity:.2},{}],{duration:450})
+ }
+ all('[data-film]').forEach(t=>t.setAttribute('aria-pressed',t===b))
+ video.play().catch(()=>{})
+})
+const links=[...all('footer a')],pages=[...all('section')]
+let at=-1
+function menu(open){
+ $('footer').classList.toggle('open',open)
+ $('#menu').setAttribute('aria-expanded',open)
 }
-all('[data-shot]').forEach(b=>b.onclick=()=>{shot(b.dataset.shot);if(innerWidth<=980)$('.phone').scrollIntoView({block:'nearest',behavior:window.still?'instant':'smooth'});beep(550)})
-$('.phone').onclick=()=>showFile(screen,shots)
-shot(screen)
-function openApp(){
- const key=location.hash.slice(1)
- const link=Array.from(all('.dock a')).find(a=>a.hash==='#'+key)||$('.dock a')
- const home=link.hash==='#top'
+$('#menu').onclick=()=>menu(!$('footer').classList.contains('open'))
+function render(dir){
+ const i=Math.max(0,links.findIndex(a=>a.hash===location.hash))
+ menu(false)
+ if(i===at)return
  if(viewer.open)viewer.close()
- all('.dock a').forEach(a=>a.setAttribute('aria-current',a===link?'page':'false'))
- all('.pane section').forEach(s=>s.hidden='#'+s.id!==link.hash)
- panel.hidden=home;hero.inert=!home;hero.style.visibility=home?'visible':'hidden'
- document.body.classList.toggle('inside',!home)
- $('#windowName').textContent=link.textContent
- pane.scrollTop=0
- if(!window.still)(home?hero:panel).animate([{opacity:0,transform:home?'scale(1.04)':'translateY(10vh) scale(.75) rotateX(15deg)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.17,.86,.32,1)'})
- if(!home)$('#window .close').focus({preventScroll:true})
- window.scrollTo(0,0)
+ video.pause()
+ const d=dir||Math.sign(i-at)
+ pages.forEach((p,j)=>{
+  p.inert=i!==j
+  p.classList.toggle('active',i===j)
+  links[j].setAttribute('aria-current',i===j?'page':'false')
+  p.getAnimations().forEach(a=>a.cancel())
+  if(at<0||window.still||j!==at&&i!==j)return
+  const frame={visibility:'visible',transform:'perspective(1200px) translate3d(0,0,0)',opacity:1}
+  const far={visibility:'visible',transform:'perspective(1200px) translate3d('+((j===i?1:-1)*d*105)+'%,12%,-450px) rotateY('+((j===i?-1:1)*d*38)+'deg) rotateZ('+d*9+'deg)',opacity:0}
+  p.animate(j===i?[far,frame]:[frame,far],{duration:j===i?780:480,easing:'cubic-bezier(.21,.75,.18,1)'})
+ })
+ if(at>=0&&!window.still) $('.world').animate([{transform:'scale(1)'},{transform:'scale(1.38) rotate('+(-d*6)+'deg)'},{transform:'scale(1)'}],{duration:820})
+ at=i;pages[i].scrollTop=0
+ document.body.classList.toggle('inside',i!==0)
+ $('.world').style.filter='hue-rotate('+[0,44,-23,-62,18,-42,72,5][i]+'deg)'
+ $('#menu').textContent='0'+(i+1)+' / 08 · '+links[i].textContent+' ☰'
+ pages[i].tabIndex=-1;pages[i].focus({preventScroll:true})
 }
-function route(hash){
+function route(hash,d){
  if(hash!==location.hash)history.pushState(null,'',hash)
- openApp();beep(330)
+ render(d);beep(330)
 }
+function moveByScene(d){route(links[(at+d+links.length)%links.length].hash,d)}
+$('#prev').onclick=()=>moveByScene(-1)
+$('#next').onclick=()=>moveByScene(1)
 all('a[href^="#"]').forEach(a=>a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();route(a.hash)}})
-$('#window .close').onclick=()=>route('#top')
-$('#expand').onclick=()=>panel.classList.toggle('wide')
-addEventListener('popstate',openApp)
+addEventListener('hashchange',()=>render())
 addEventListener('keydown',e=>{
  if(viewer.open){if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);return}
- if(e.key==='Escape'&&!panel.hidden)route('#top')
+ if(e.key==='Escape')return $('footer').classList.contains('open')?menu(false):route('#top')
+ if(e.target.closest('video,.machine'))return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')moveByScene(e.key==='ArrowRight'?1:-1)
 })
-openApp()
+let touch
+$('main').ontouchstart=e=>touch=e.target.closest('video,.machine')?null:e.touches[0]
+$('main').ontouchend=e=>{
+ if(!touch)return
+ const dx=e.changedTouches[0].clientX-touch.clientX
+ if(Math.abs(dx)>65&&Math.abs(dx)>2*Math.abs(e.changedTouches[0].clientY-touch.clientY))moveByScene(dx<0?1:-1)
+}
+render()
