@@ -137,14 +137,35 @@ body{font-size:14px}
 @media(max-width:360px){.settings{gap:7px}.settings a{padding:6px 7px}#menu{font-size:12px;padding:0 12px}.btn{padding:10px 12px}}
 @media(min-width:1021px){#projects .inner{padding:12px 0}}
 @media(max-height:550px) and (orientation:landscape){.stage{display:grid;grid-template-columns:1fr 1fr}.rig{height:65vh}.role{font-size:3.8vh}h1{font-size:7vw}.actions{margin-top:14px}.btn{font-size:11px;padding:8px}.label{font-size:10px}}
-@font-face{font-family:Fraunces;src:url(assets/name.woff2);font-style:italic;font-weight:100 900;font-display:swap}
-.brand img{width:clamp(70px,8vw,118px);filter:drop-shadow(0 3px 5px #4c1559)}
-h1{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-variation-settings:"opsz" 110,"SOFT" 35;letter-spacing:-.045em;line-height:1.02;font-size:min(10.7vw,17.3vh);text-shadow:0 .024em #801969,0 .055em .12em #350b6b88}
-h1 span{font-weight:520}
 #portrait{width:clamp(56px,9vh,96px);aspect-ratio:1;object-fit:cover;border-radius:50%;padding:3px;background:linear-gradient(140deg,var(--gold),var(--pink),var(--mint))}
 #portrait:not([hidden])+i{display:none}
 #photo{width:min(94vw,460px);padding:24px}
 #photo input{max-width:100%}
 #photo input::file-selector-button{border:0;padding:10px;border-radius:8px;background:var(--gold);cursor:pointer}
-@media(max-width:760px),(max-aspect-ratio:4/5){h1{font-size:min(14.2vw,9vh)}.label{letter-spacing:.025em}#portrait{width:54px}}
+html{--gold:#69ffe0;--mint:#69ffe0;background:#100f32}
+.world{background:radial-gradient(ellipse at 74% 43%,#16628f 0%,transparent 39%),radial-gradient(ellipse at 60% 80%,#6924ba 0%,transparent 62%),linear-gradient(115deg,#061c30,#231452 60%,#160c40)}
+.sun{display:none}
+.world:after{background:linear-gradient(#08122980,transparent 16%,transparent 75%,#070c28 100%)}
+.inside .world:after{background:#100d31c9}
+.brand img{height:clamp(48px,8vh,80px);filter:drop-shadow(0 0 9px #6a56fa99)}
+h1{font:800 min(9.95vw,17vh)/.96 Outfit,sans-serif;letter-spacing:-.036em;text-shadow:0 4px 0 #361585,0 7px 25px #2f1a78}
+h1 span{background:linear-gradient(120deg,#a7fff2,#43ffd6 55%,#72ceff);background-clip:text;color:transparent;text-shadow:none}
+h1 b{color:#d099ff}
+.role{font-size:min(1.92vw,3.2vh)}
+.label{color:#bcfff1}
+.primary,.btn:hover,footer button:hover{box-shadow:0 4px #6288fa}
+nav a[aria-current=page]:before{box-shadow:0 0 12px var(--mint)}
+#choosePhoto{display:grid;place-items:center;border-radius:50%;border:1px dashed var(--mint);background:#153752;color:var(--mint);min-width:44px;min-height:44px}
+#choosePhoto svg{width:24px}
+#portrait:not([hidden])+svg{display:none}
+#sound[aria-pressed=true]{color:var(--mint)}
+#sound[aria-pressed=true] span{display:inline-block;transform-origin:bottom;animation:bars .36s alternate infinite}
+@keyframes bars{to{transform:scaleY(.48)}}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ h1{font-size:min(11.75vw,9vh);margin:.2em 0}
+ h1 span{margin:0}
+ .label{letter-spacing:.025em}#portrait{width:54px}
+ .role{font-size:min(4.58vw,3.1vh)}
+ .world{background:radial-gradient(ellipse at 50% 65%,#235b98,#301665 40%,#08142e 80%)}
+}
 @media(max-height:550px) and (orientation:landscape){h1{font-size:6vw}}

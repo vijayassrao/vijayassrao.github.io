@@ -55,7 +55,7 @@ face.castShadow=false;texture.wrapT=T.ClampToEdgeWrapping;texture.repeat.set(.98
 box(.72,.91,1.36,1.47,.145,.062,.03,edge);box(.72,.925,1.4,1.36,.069,.021,.01,ink)
 box(1.24,.685,1.37,.32,.105,.075,.02,red)
 for(let i=0;i<8;i++)box(-1.39+.078*i,.73,1.355,.032,.26,.021,.009,ink)
-label('VSR-01',-1.16,1.065,1.36,.56,.115)
+label('SOC-01',-1.16,1.065,1.36,.56,.115)
 box(-.705,1.06,1.366,.085,.085,.015,.007,new T.MeshBasicMaterial({color:0xff5713}))
 for(let i=0;i<3;i++)box(1.33-i*.105,3.997,1.347,.077,.138,.01,.003,[red,0xe5a13e,ink][i])
 for(let i=0;i<12;i++)box(0,3.55-i*.09,-1.368,2.66,.04,.016,.008,ink)
@@ -101,22 +101,31 @@ for(const group of [unit,kb]){
  }
 }
 let asleep=false
+const emblem=new Image()
+emblem.onload=()=>{dirty=true}
+emblem.src='assets/sentinel.svg'
 let dirty=true;let mx=0,my=0,drag=0,dy=0,start=null,spin=0,last=0,time=0,scroll=0
 function display(t,mode){
  const c=ctx;let bg=c.createLinearGradient(0,0,130,512);bg.addColorStop(0,'#381a69');bg.addColorStop(.5,'#140f36');bg.addColorStop(1,'#1a103d');c.fillStyle=bg;c.fillRect(0,0,640,512)
  c.fillStyle='#60fff7';c.shadowColor='#00ffee';c.shadowBlur=15
  if(mode===0){
- let blink=asleep||t%4.8>4.62;c.save();c.translate(320+mx*53,244+my*33+Math.sin(t*2)*7)
- for(let x of [-82,82])c.fillRect(x-25,blink?-38:-87,50,blink?8:99)
- if(asleep){c.font='bold 42px monospace';c.fillText('zZ',135,-100);c.fillRect(-38,68,76,14)}
- else for(let i=0;i<7;i++)c.fillRect((i-3)*36-18,46+[0,28,45,45,45,28,0][i],36,33)
- c.restore()
+ c.font='17px monospace'
+ for(let i=0;i<19;i++){
+  const y=48+i*21
+  c.fillStyle=i%4?'#71ecff66':'#ad89ff99'
+  c.shadowBlur=0
+  for(let j of [0,1])c.fillText(((i+11)*731+Math.floor(t*4)+j*7).toString(2).slice(-8),36+480*j,y)
+ }
+ if(emblem.naturalWidth){
+  c.shadowBlur=18;c.shadowColor='#673bff'
+  c.drawImage(emblem,132+mx*22,48+my*15+Math.sin(t*2)*8,376,376)
+ }
  }else if(mode===1){
- c.font='bold 30px monospace';['> boot vsr.os','> loading splunk','[OK] monitoring','[OK] network online','> '+(t%1<.5?'_':'')].forEach((v,i)=>c.fillText(v.slice(0,Math.max(0,Math.floor((t%9)*20-i*17))),62,126+i*62))
+ c.font='bold 30px monospace';['> boot sentinel','> loading splunk','[OK] monitoring','[OK] network online','> '+(t%1<.5?'_':'')].forEach((v,i)=>c.fillText(v.slice(0,Math.max(0,Math.floor((t%9)*20-i*17))),62,126+i*62))
  }else{
  for(let i=0;i<32;i++){let h=16+Math.abs(Math.sin(i*.34+t*3)*Math.cos(i*.1-t))*234;c.fillRect(82+i*15,249-h/2,10,h)}
  }
- c.shadowBlur=0;c.fillStyle='#63eaff';c.font='18px monospace';c.fillText(['VSR_OS','TERMINAL','WAVEFORM'][mode],36,468);c.fillText('0'+(mode+1)+'/03',539,468)
+ c.shadowBlur=0;c.fillStyle='#63eaff';c.font='18px monospace';c.fillText(['SENTINEL','TERMINAL','WAVEFORM'][mode],36,468);c.fillText('0'+(mode+1)+'/03',539,468)
  c.fillStyle='#0003';for(let i=0;i<512;i+=5)c.fillRect(0,i,640,2)
  texture.needsUpdate=true
 }

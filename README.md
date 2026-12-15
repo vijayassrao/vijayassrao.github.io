@@ -15,4 +15,4 @@ The three WebP files are renders of the computer for browsers without WebGL 2. I
 
 Illustrative photographs from Unsplash depict [masks](https://images.unsplash.com/photo-1586942593568-29361efcd571), [a city](https://images.unsplash.com/photo-1477959858617-67f85cf4f1df), [a shop](https://images.unsplash.com/photo-1441986300917-64674bd600d8), [code](https://images.unsplash.com/photo-1461749280684-dccba630e2f6) and [a circuit board](https://images.unsplash.com/photo-1518770660439-4636190af475).
 
-Use [photo preview](https://vijayassrao.github.io/#photo) to try a portrait in the current tab. To make a portrait public, commit a JPG named `assets/profile.jpg`. The name uses Fraunces and section titles use Outfit. Both licenses are in `assets/`.
+Use [photo preview](https://vijayassrao.github.io/#photo) to try a portrait in the current tab. To make a portrait public, commit a JPG named `assets/profile.jpg`. The headings use Outfit. Font licenses are in `assets/`.

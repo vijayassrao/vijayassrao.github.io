@@ -1,13 +1,44 @@
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s)
-let enabled=false,audio,modeIndex=0
-function beep(f=480){
- if(!enabled)return
- audio??=new AudioContext()
- const osc=audio.createOscillator(),gain=audio.createGain(),at=audio.currentTime
- osc.frequency.value=f;osc.type='sine';gain.gain.setValueAtTime(.045,at);gain.gain.exponentialRampToValueAtTime(.0001,at+.18)
- osc.connect(gain).connect(audio.destination);osc.start();osc.stop(at+.2)
+let enabled=false,audio,modeIndex=0,bus,beat=0,timer
+const sound=$('#sound')
+function note(f,duration,volume,delay=0,type='sine'){
+ if(!enabled||audio.state!=='running')return
+ const osc=audio.createOscillator(),gain=audio.createGain(),at=audio.currentTime+delay
+ osc.frequency.value=f;osc.type=type
+ gain.gain.setValueAtTime(0,at)
+ gain.gain.linearRampToValueAtTime(volume,at+.022)
+ gain.gain.exponentialRampToValueAtTime(.0001,at+duration)
+ osc.connect(gain).connect(bus);osc.start(at);osc.stop(at+duration+.03)
 }
-$('#sound').onclick=e=>{enabled=!enabled;e.currentTarget.innerHTML='<span>▂▅▃▆</span> Sound '+(enabled?'on':'off');beep()}
+function beep(f=480){note(f,.35,.18);note(f*1.5,.28,.10,.075)}
+function pulse(){
+ if(!enabled||!video.paused||document.hidden)return
+ const root=[146.83,116.54,174.61,130.81][Math.floor(beat/8)%4]
+ if(beat%4===0)note(root,2.8,.17,0,'triangle')
+ note(root*[2,3,4,3,6,4,3,4][beat%8],1.1,.073)
+ beat++
+}
+function syncSound(){
+ clearInterval(timer)
+ if(!bus)return
+ const play=enabled&&video.paused&&!document.hidden
+ bus.gain.setTargetAtTime(play?1:0,audio.currentTime,.025)
+ if(play){pulse();timer=setInterval(pulse,360)}
+}
+sound.onclick=async()=>{
+ try{
+  if(!audio){
+   audio=new (window.AudioContext||window.webkitAudioContext)()
+   bus=audio.createGain();bus.connect(audio.destination)
+  }
+  if(!enabled)await audio.resume()
+  enabled=!enabled
+  syncSound()
+  if(enabled){beep(440);note(880,.8,.12,.17)}
+  sound.innerHTML='<span>▂▅▃▆</span> Sound '+(enabled?'on':'off')
+  sound.setAttribute('aria-pressed',enabled)
+ }catch{enabled=false;sound.textContent='Sound unavailable'}
+}
 function motion(state){
  window.still=state;document.body.classList.toggle('still',state)
  $('#motion').textContent=state?'▷ Motion':'Ⅱ Motion'
@@ -17,7 +48,7 @@ motion(matchMedia('(prefers-reduced-motion: reduce)').matches)
 $('#motion').onclick=()=>motion(!window.still)
 window.changeMode=step=>{
  window.mode=modeIndex=(modeIndex+step+3)%3;$('#mode').textContent='0'+(modeIndex+1)+' / 03'
- $('.machine').style.setProperty('--fallback','url(assets/mode'+modeIndex+'.webp)');beep(390+modeIndex*150)
+ $('.machine').style.setProperty('--fallback','url(assets/mode'+modeIndex+'.webp?v=sentinel)');beep(390+modeIndex*150)
  window.dispatchEvent(new Event('mode'))
 }
 window.changeMode(0)
@@ -61,6 +92,9 @@ function step(d){const keys=Object.keys(collection);showFile(keys[(keys.indexOf(
 all('.pager button').forEach((b,i)=>b.onclick=()=>step(i?1:-1))
 all('[data-shot]').forEach(b=>b.onclick=()=>showFile(b.dataset.shot,shots))
 const video=$('video')
+video.addEventListener('play',syncSound)
+video.addEventListener('pause',syncSound)
+document.addEventListener('visibilitychange',syncSound)
 all('[data-film]').forEach(b=>b.onclick=()=>{
  const file='assets/swara'+b.dataset.film
  if(!video.src.endsWith(file+'.mp4')){
@@ -135,16 +169,18 @@ function displayPortrait(url,preview=false){
   portrait.hidden=false
   if(preview)photo.close()
  }
- image.onerror=()=>{if(preview)$('#photo [role=status]').textContent='Please choose a readable JPG image.'}
+ image.onerror=()=>{if(preview)$('#photo [role=status]').textContent='Please choose a readable JPG, PNG or WebP image.'}
  image.src=url
 }
 displayPortrait('assets/profile.jpg')
 function photoOptions(){if(location.hash==='#photo'&&!photo.open)photo.showModal()}
+$('#choosePhoto').onclick=()=>photo.showModal()
 $('#photo button').onclick=()=>photo.close()
-photo.onclose=()=>history.replaceState(null,'','#top')
+photo.onclose=()=>{if(location.hash==='#photo')history.replaceState(null,'','#top')}
 $('#photo input').onchange=e=>{
  const file=e.target.files[0]
- if(file)displayPortrait(URL.createObjectURL(file),true)
+ if(file&&['image/jpeg','image/webp','image/png'].includes(file.type))displayPortrait(URL.createObjectURL(file),true)
+ else $('#photo [role=status]').textContent='Choose a JPG, PNG or WebP image.'
  e.target.value=''
 }
 addEventListener('hashchange',photoOptions)

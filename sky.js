@@ -1,63 +1,51 @@
-// Draw the mountain silhouettes once per resize. Animate only the lights and grid.
 (()=>{
-const canvas=document.querySelector('#sky'),c=canvas.getContext('2d'),land=document.createElement('canvas'),g=land.getContext('2d')
-let w,h,y,x,t=0,last=0,px=0,aim=0
-const stars=Array.from({length:175},()=>[Math.random(),Math.random()*.71,Math.random()*2])
+const canvas=document.querySelector('#sky'),c=canvas.getContext('2d')
+let w,h,t=0,last=0,px=0,aim=0,streams=[]
 function resize(){
  const r=Math.min(1.5,devicePixelRatio)
- w=innerWidth;h=innerHeight;y=h*.725;x=w*(w/h<.81?.5:.73)
+ w=innerWidth;h=innerHeight
  canvas.width=w*r;canvas.height=h*r;canvas.style.width=w+'px';canvas.style.height=h+'px';c.scale(r,r)
- land.width=canvas.width;land.height=canvas.height;g.scale(r,r)
- let seed=238
- const random=()=>((seed=seed*16807%2147483647)/2147483647)
- for(let k=0;k<3;k++){
-  let points=[]
-  for(let i=-5;i<=64;i++){
-   const u=i/60
-   const v=(.035+.24*Math.abs(u-.65)+.055*Math.sin(i*.76+k*3)+.06*random())*(1-k*.24)
-   points.push([w*u,y-h*Math.max(.01,v)])
-  }
-  const grad=g.createLinearGradient(0,y-h*.22,0,y)
-  grad.addColorStop(0,['#a232ad','#652599','#34145f'][k]);grad.addColorStop(1,['#f969ac','#a339b0','#301065'][k])
-  g.fillStyle=grad;g.beginPath();g.moveTo(-w*.1,y)
-  for(const [a,b] of points)g.lineTo(a,b)
-  g.lineTo(1.1*w,y);g.fill()
-  for(let i=1;i<points.length;i++){
-   let [a,b]=points[i],[d,e]=points[i-1]
-   g.beginPath();g.moveTo(a,b);g.lineTo(d,e);g.lineTo(a-w*.065,y)
-   g.fillStyle=b<e?'#29065331':'#ff95d21c';g.fill()
-  }
- }
- const floor=g.createLinearGradient(0,y,0,h)
- floor.addColorStop(0,'#8b299b');floor.addColorStop(.24,'#411080');floor.addColorStop(1,'#160736')
- g.fillStyle=floor;g.fillRect(0,y,w,h-y)
+ streams=Array.from({length:Math.ceil(w/21)+2},(_,i)=>({
+  x:i*21-18,y:Math.random()*(h+360),speed:38+Math.random()*88,
+  digits:Math.floor(10+Math.random()*16),seed:Math.random()*50
+ }))
  draw()
 }
 function line(a,b,d,e){c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()}
 function draw(){
  c.clearRect(0,0,w,h)
- for(const [u,v,s] of stars){
-  const a=(w*u+px*s*10+t*1.6*s+w)%w,b=v*h
-  c.globalAlpha=.65+.35*Math.sin(t*2+u*70)
-  c.fillStyle='#fff9dd';c.fillRect(a,b,s,s)
-  if(s>1.92){
-   c.save();c.translate(a,b);c.rotate(Math.sin(t+v)*.22)
-   c.scale(.55+s*.24,.8+s*.4)
-   c.beginPath();c.moveTo(0,-10);c.quadraticCurveTo(1,-1,8,0);c.quadraticCurveTo(1,1,0,10);c.quadraticCurveTo(-1,1,-8,0);c.quadraticCurveTo(-1,-1,0,-10);c.fill();c.restore()
+ const mobile=w<=760||w/h<=.8
+ const x=w*(mobile?.5:.73),y=h*.78
+ c.font='bold 14px monospace'
+ for(const s of streams){
+  const a=s.x+px*s.speed*.15
+  const b=(s.y+t*s.speed)%(h+420)
+  const alpha=!mobile&&a>w*.07&&a<w*.45?.24:.75
+  for(let i=0;i<s.digits;i++){
+   const u=b-i*18
+   if(u<0||u>y)continue
+   c.globalAlpha=alpha*(i===0?1:.62)*(1-i/s.digits)*Math.min(1,(y-u)/95)
+   c.fillStyle=i===0?'#ccfff4':s.seed%3<1?'#b391ff':'#2dffce'
+   const n=Math.floor(Math.sin(s.seed+i*91+Math.floor(t*(i===0?8:.6)))*5271)
+   c.fillText('01A379F40126'[Math.abs(n)%12],a,u)
   }
  }
  c.globalAlpha=1
- for(let i=0;i<3;i++){
-  const u=((t*.09+.33*i)%1),a=w*(1.1-u),b=h*(.05+u*.52)
-  const trail=c.createLinearGradient(a,b,a+120,b-44);trail.addColorStop(0,'#fff9d6');trail.addColorStop(1,'#ff9dea00')
-  c.strokeStyle=trail;c.lineWidth=1.6;line(a,b,a+120,b-44)
+ c.save();c.translate(x,h*(mobile?.63:.49))
+ const radius=Math.min(w*(mobile?.41:.225),h*.34)
+ for(let k=0;k<4;k++){
+  c.rotate((k%2?-.53:.34)*t)
+  c.lineWidth=k===2?3:1.2
+  c.strokeStyle=['#2effda99','#74baff85','#a475ffb0','#32ffda66'][k]
+  c.setLineDash([[2,8],[134,77,12,21],[55,120,8,20],[1,4]][k])
+  c.beginPath();c.arc(0,0,radius*(.87+k*.068),0,Math.PI*2);c.stroke()
  }
- c.drawImage(land,0,0,w,h)
- c.strokeStyle='#ff6bdae0';c.lineWidth=2;line(0,y,w,y)
- c.strokeStyle='#ec5afd99';c.lineWidth=1.1
- for(let i=-30;i<31;i++)line(x+i*w*.009,y,x+i*w*.13+px*50,h)
- for(let i=0;i<16;i++){
-  const a=y+(h-y)*Math.pow((i+t*1.35%1)/16,2.5)
+ c.restore()
+ c.strokeStyle='#43dfef88';c.lineWidth=1.3;line(0,y,w,y)
+ c.strokeStyle='#9065fb99';c.lineWidth=1
+ for(let i=-30;i<31;i++)line(x+i*w*.013,y,x+i*w*.13+px*50,h)
+ for(let i=0;i<14;i++){
+  const a=y+(h-y)*Math.pow((i+t*1.35%1)/14,2.5)
   line(0,a,w,a)
  }
 }
