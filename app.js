@@ -31,29 +31,6 @@ window.addEventListener('load',()=>{if(!machine.classList.contains('loaded')){
 machine.onclick=()=>{if(!machine.classList.contains('loaded'))window.changeMode(1)}
 machine.onmousemove=e=>{if(!window.still&&!machine.classList.contains('loaded'))machine.style.transform='perspective(900px) rotateY('+(e.offsetX/machine.clientWidth-.5)*22+'deg)'}
 machine.onmouseleave=()=>machine.style.transform=''
-const menu=$('#menu'),links=$('#links')
-function toggle(open){menu.setAttribute('aria-expanded',open);menu.textContent=open?'Close':'Menu';links.classList.toggle('open',open)}
-menu.onclick=()=>toggle(!links.classList.contains('open'))
-document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)})
-let switching=false
-all('a[href^="#"]').forEach(a=>a.onclick=async e=>{
- if(e.ctrlKey||e.metaKey)return
- e.preventDefault();toggle(false);if(switching)return
- const page=$(a.hash),wipe=$('#wipe')
- switching=true;beep(320);wipe.firstChild.textContent=a.hash==='#top'?'Vijaya S Rao':page.querySelector('h2')?.lastChild?.previousSibling?.textContent||'Vijaya S Rao'
- const slide=(from,to)=>wipe.animate([{transform:'translateY('+from+'%)'},{transform:'translateY('+to+'%)'}],{duration:330,easing:'cubic-bezier(.72,0,.22,1)',fill:'forwards'}).finished
- if(!window.still){wipe.style.visibility='visible';await slide(100,0)}
- if(location.hash!==a.hash)history.pushState(null,'',a.hash)
- page.scrollIntoView();page.setAttribute('tabindex','-1');page.focus({preventScroll:true});page.removeAttribute('tabindex')
- if(!window.still)await slide(0,-100);wipe.style.visibility='hidden';wipe.getAnimations().forEach(a=>a.cancel())
- switching=false
-})
-let observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
- if(!isIntersecting)return
- if(!window.still)target.animate([{opacity:0,transform:'translateY(34px)'},{opacity:1,transform:'none'}],{duration:650,easing:'ease-out'})
- observer.unobserve(target)
-}),{threshold:0})
-all('h2,.job,article,.degree,.ceh,.credentials li').forEach(n=>observer.observe(n))
 all('article').forEach(card=>{
  card.onpointermove=e=>{if(window.still||e.pointerType==='touch')return
  const r=card.getBoundingClientRect()
@@ -61,10 +38,60 @@ all('article').forEach(card=>{
  card.style.setProperty('--ry',((e.clientX-r.x)/r.width-.5)*12+'deg')}
  card.onpointerleave=()=>card.removeAttribute('style')
 })
-function update(){
- $('.progress').style.transform='scaleX('+scrollY/(document.documentElement.scrollHeight-innerHeight)+')'
- let current
- all('main section').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.36)current=s.id})
- all('#links a').forEach(a=>a.classList.toggle('active',a.hash==='#'+current))
+const panel=$('#window'),pane=$('.pane'),hero=$('.hero'),viewer=$('#viewer')
+const docs={crypto:'Cryptography and Network Security',ml:'Introduction to Machine Learning',ai:'AI · Search Methods for Problem Solving',python:'Programming in Python',textron:'Textron India internship',juego:'Juego Studios internship',degree:'Provisional B.E. certificate'}
+const shots={game:'Naada Aata',home:'Live pitch map',practice:'Varisai practice'}
+let screen='game',collection=docs,selected
+function showFile(key,group=docs){
+ collection=group;selected=key
+ const title=group[key],img=$('.paper img')
+ img.alt=title;img.src='assets/'+(group===docs?'proof/':'')+key+'.png'
+ $('#caption').textContent=title
+ $('.pager span').textContent=(Object.keys(group).indexOf(key)+1)+' / '+Object.keys(group).length
+ if(!viewer.open)viewer.showModal()
+ $('.paper').classList.remove('big');$('#zoom').textContent='＋'
+ $('.paper').scrollTo(0,0);beep(460)
 }
-addEventListener('scroll',update,{passive:true});update()
+$('.album').innerHTML='<h3>Document gallery</h3>'+Object.entries(docs).map(([k,v])=>'<button data-doc="'+k+'"><img loading="lazy" alt="" src="assets/proof/'+k+'.png"><span>'+v+'</span></button>').join('')
+all('[data-doc]').forEach(b=>b.onclick=()=>showFile(b.dataset.doc))
+$('#zoom').onclick=()=>$('#zoom').textContent=$('.paper').classList.toggle('big')?'−':'＋'
+$('.paper img').onclick=()=>$('#zoom').click()
+$('#viewer .close').onclick=()=>viewer.close()
+function step(d){const keys=Object.keys(collection);showFile(keys[(keys.indexOf(selected)+d+keys.length)%keys.length],collection)}
+all('.pager button').forEach((b,i)=>b.onclick=()=>step(i?1:-1))
+function shot(key){
+ screen=key;const img=$('.phone img');img.src='assets/'+key+'.png';img.alt=shots[key]
+ all('[data-shot]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.shot===key))
+ if(!window.still)img.animate([{transform:'translateX(12%)',opacity:.3},{transform:'none',opacity:1}],{duration:300})
+}
+all('[data-shot]').forEach(b=>b.onclick=()=>{shot(b.dataset.shot);if(innerWidth<=980)$('.phone').scrollIntoView({block:'nearest',behavior:window.still?'instant':'smooth'});beep(550)})
+$('.phone').onclick=()=>showFile(screen,shots)
+shot(screen)
+function openApp(){
+ const key=location.hash.slice(1)
+ const link=Array.from(all('.dock a')).find(a=>a.hash==='#'+key)||$('.dock a')
+ const home=link.hash==='#top'
+ if(viewer.open)viewer.close()
+ all('.dock a').forEach(a=>a.setAttribute('aria-current',a===link?'page':'false'))
+ all('.pane section').forEach(s=>s.hidden='#'+s.id!==link.hash)
+ panel.hidden=home;hero.inert=!home;hero.style.visibility=home?'visible':'hidden'
+ document.body.classList.toggle('inside',!home)
+ $('#windowName').textContent=link.textContent
+ pane.scrollTop=0
+ if(!window.still)(home?hero:panel).animate([{opacity:0,transform:home?'scale(1.04)':'translateY(10vh) scale(.75) rotateX(15deg)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.17,.86,.32,1)'})
+ if(!home)$('#window .close').focus({preventScroll:true})
+ window.scrollTo(0,0)
+}
+function route(hash){
+ if(hash!==location.hash)history.pushState(null,'',hash)
+ openApp();beep(330)
+}
+all('a[href^="#"]').forEach(a=>a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();route(a.hash)}})
+$('#window .close').onclick=()=>route('#top')
+$('#expand').onclick=()=>panel.classList.toggle('wide')
+addEventListener('popstate',openApp)
+addEventListener('keydown',e=>{
+ if(viewer.open){if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);return}
+ if(e.key==='Escape'&&!panel.hidden)route('#top')
+})
+openApp()

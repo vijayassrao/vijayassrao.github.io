@@ -32,3 +32,36 @@ h3{font-size:clamp(21px,2vw,30px);letter-spacing:-.042em;line-height:1.25;font-w
 @media(max-width:370px){.actions .btn{padding:0 10px;font-size:12px;gap:6px}.brand svg{width:27px}nav{gap:11px}.controls button{width:29px;height:29px}.controls{height:36px}}
 .still *,.still *:before,.still *:after{animation:none!important;transition:none!important}
 #wipe{visibility:hidden}
+[hidden]{display:none!important}
+html{--nav:70px;--foot:125px;scroll-padding:0}body{height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 70% 45%,#eeeae0,transparent 60%),var(--bg)}
+nav.wrap{height:var(--nav)}.settings{display:flex;gap:22px;font:12px Plex}.settings span{color:var(--red)}.settings button:hover,.view{color:#be3904}
+.hero,#window{position:fixed;inset:var(--nav) 0 var(--foot);overflow:auto;overscroll-behavior:contain}
+.stage{min-height:100%;height:100%}.intro{padding:14px 0}.rig{max-height:100%}
+.dock{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);padding:11px 15px 9px;display:flex;gap:6px;border:1px solid #cbc9c0;border-radius:25px;background:#ffffffb8;box-shadow:0 10px 30px #322c1717,inset 0 2px white;z-index:9}
+.dock a{display:grid;justify-items:center;gap:6px;font-size:11px;letter-spacing:-.02em;font-weight:550;width:82px}
+.dock span{display:grid;place-items:center;background:linear-gradient(#ffffff42,transparent 80%),var(--tone);width:47px;aspect-ratio:1;border-radius:13px;box-shadow:inset 0 2px 3px #fff7,inset 0 -3px 5px #0002,0 3px 5px #18161022;transition:transform .24s cubic-bezier(.2,.7,.3,1.4)}
+.dock a[aria-current=page]{font-weight:800}.dock a[aria-current=page] span{outline:2px solid var(--tone);outline-offset:2px}
+.dock svg{width:29px;color:white;filter:drop-shadow(0 2px 1px #0002)}
+@media(hover:hover){.dock a:hover span{transform:translateY(-10px) scale(1.25)}.dock a:has(+ a:hover) span,.dock a:hover+a span{transform:translateY(-4px) scale(1.08)}}
+#window,dialog{background:#fffcf7;border:1px solid #bdbbb1;border-radius:17px;box-shadow:0 15px 44px #3d34261a;overflow:hidden}
+#window{inset:calc(var(--nav) + 14px) max(4%,(100vw - 1270px)/2) var(--foot);display:flex;flex-direction:column;transform-origin:center bottom}
+#window.wide{inset:0;z-index:12;border-radius:0}
+.toolbar,.pager{display:flex;align-items:center;justify-content:space-between;background:#eeede7;border-bottom:1px solid var(--line);padding:9px 16px;gap:15px;font:13px Plex;min-height:48px}
+.toolbar button,.pager button{font:21px Inter;width:29px;height:29px;flex:none;border-radius:50%}.close{background:var(--red)}.toolbar button:hover,.pager button:hover{background:#222;color:white}
+.pane{overflow:auto;flex:1;overscroll-behavior:contain}
+.pane section{padding:clamp(23px,4vw,58px) 0;border:none;width:91%}
+.pane h2{font-size:clamp(32px,4vw,56px)}.pane .split{grid-template-columns:36% 1fr}
+.view{display:block;margin-top:12px;font-size:14px;text-decoration:underline}
+.feature{display:flex;align-items:center;gap:23px;margin-bottom:30px;background:linear-gradient(115deg,#15121d,#4c2765);color:#fff;border-radius:15px;overflow:hidden;padding:0 20px 0 0}
+.feature img{width:32%;height:154px;object-fit:cover;object-position:50% 39%}.feature strong{display:block;font-size:32px;letter-spacing:-.05em}
+#music{display:flex;align-items:center;justify-content:space-evenly;gap:35px;min-height:100%;background:radial-gradient(ellipse at 80% 60%,#eedcff,transparent 44%)}
+.musicCopy{max-width:455px}.musicCopy h2{font-size:clamp(55px,7vw,98px)}.musicCopy small{color:#7831a8}
+.tabs{display:flex;gap:7px;margin-top:23px;flex-wrap:wrap}.tabs button{border:1px solid #ccc;padding:9px 12px;border-radius:25px;font-size:14px}.tabs button[aria-pressed=true]{background:#2c1f3c;color:white}
+.phone{max-width:280px;flex:none;background:#171519;border-radius:30px;overflow:hidden;border:6px solid #252127;box-shadow:0 16px 35px #1c052633;cursor:zoom-in}.phone img{height:clamp(370px,100dvh - 360px,570px);display:block}.phone:hover{transform:rotate(1deg) scale(1.02)}
+.album{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}.album h3{grid-column:1/-1;font-size:20px}.album button{text-align:left;font-size:12px;line-height:1.35;align-self:start}.album img{display:block;width:100%;aspect-ratio:1.5;object-fit:contain;background:white;border:1px solid var(--line);border-radius:6px;margin-bottom:6px}.album button:hover{transform:translateY(-4px);color:#a73a0e}
+dialog{padding:0;width:min(94vw,1100px);max-height:94dvh}dialog::backdrop{background:#151414ac;backdrop-filter:blur(7px)}.paper{overflow:auto;height:70dvh;display:grid;background:#d8d6d0}.paper img{width:100%;height:70dvh;object-fit:contain;cursor:zoom-in}.paper.big{display:block}.paper.big img{width:max(150%,1050px);height:auto;cursor:zoom-out}.pager{justify-content:center}
+@media(max-width:980px){.pane .split{grid-template-columns:1fr}.album{grid-template-columns:repeat(3,1fr)}.dock a{width:73px}#music{flex-direction:column}.stage{min-height:460px}}
+@media(max-width:760px){html{--nav:58px;--foot:155px}.dock{display:grid;grid-template-columns:repeat(4,1fr);width:min(96%,420px);padding:9px 3px;bottom:6px;gap:8px 0;border-radius:18px}.dock a{width:auto;gap:4px;font-size:10px}.dock span{width:36px;border-radius:10px}.dock svg{width:22px}.stage{height:auto;min-height:100%;display:flex;flex-direction:column;justify-content:center}.intro{padding:18px 0 0}.rig{position:relative;left:0;transform:none;margin:0;max-width:475px;height:clamp(260px,100dvh - 493px,440px)}.machine{bottom:14%}.intro p{font-size:14px;margin-top:6px;line-height:1.4}.intro h1{margin-top:8px}.settings{font-size:10px;gap:12px}.settings span{display:none}.actions{margin-top:12px}.actions .btn{height:40px}.hint,.controls{bottom:0}.feature{font-size:13px;gap:12px}.feature img{height:180px}.album{grid-template-columns:1fr 1fr}#window{inset:calc(var(--nav) + 5px) 2% var(--foot)}.phone img{height:auto;width:min(68vw,250px)}.toolbar{font-size:11px}.tabs button{font-size:12px;padding:8px}.hero{overflow-x:hidden}}
+@media(max-height:740px) and (max-width:760px){.intro p{display:none}.rig{height:clamp(220px,100dvh - 410px,320px)}.intro{padding-top:10px}.machine{bottom:17%}}
+@media(min-width:981px){.pane #music{padding-block:28px}.phone img{height:clamp(320px,100dvh - 340px,560px)}}
+@media(max-width:980px){.phone{scroll-margin-top:12px}.musicCopy .tabs{margin-top:16px}}

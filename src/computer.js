@@ -132,7 +132,7 @@ document.documentElement.onpointerleave=()=>{asleep=true;mx=my=0}
 window.addEventListener('mode',()=>{dirty=true;spin=window.still?0:1;time=window.still?5:0;drag=dy=0})
 function frame(ms){
  requestAnimationFrame(frame)
- if((window.still&&!dirty)||document.hidden||scrollY>hero.offsetHeight||ms-last<(low?60:24))return
+ if((window.still&&!dirty)||hero.inert||document.hidden||scrollY>hero.offsetHeight||ms-last<(low?60:24))return
  let dt=Math.min(.25,(ms-last)/1000);last=ms
  if(!window.still)time+=dt;else spin=0
  scroll=window.still?0:scrollY/hero.offsetHeight
