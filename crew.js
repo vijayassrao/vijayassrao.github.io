@@ -3,33 +3,60 @@
   const crew = [...layer.querySelectorAll('.roamer')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const main = document.querySelector('main');
-  const rail = layer.querySelector('.crew-rail');
-  const ORDER = [6, 8, 0, 9, 7, 10, 3, 11, 1, 4, 2, 5];
+  const railTemplate = layer.querySelector('.crew-rail');
   const recent = new WeakMap();
+  const running = new Map();
   const visiblePage = () => main.querySelector('section.active');
   let page = visiblePage(), motionAllowed = enabled();
-  let next = 0, timer, cue, mascot, trip, fade, previousStop, auditFrame, retiring = false;
+  let timer, auditFrame, previousStop, round = [], lastCast = [];
+  const HORIZONTAL = [8,0,9,10,3,11,1,4,2,5];
 
   function enabled() {
     return !reduce.matches && !document.body.classList.contains('still');
   }
 
-  function reset() {
+  function shuffle(items) {
+    const list = [...items];
+    for (let i = list.length-1; i > 0; i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [list[i],list[j]] = [list[j],list[i]];
+    }
+    return list;
+  }
+
+  function newRound(first = false) {
+    const list = first ? [6,8,7,...shuffle(HORIZONTAL.filter(i => i !== 8))] :
+      shuffle([6,7,...HORIZONTAL]);
+    const fresh = list.filter(i => !lastCast.includes(i));
+    return [...fresh,...list.filter(i => lastCast.includes(i))];
+  }
+
+  function remove(state) {
+    clearTimeout(state.cue);
+    clearTimeout(state.handoff);
+    state.trip?.cancel();
+    state.fade?.cancel();
+    state.actor.classList.remove('crew-active','crew-acting');
+    state.rail?.remove();
+    running.delete(state.kind);
+  }
+
+  function reset(delay) {
     clearTimeout(timer);
-    clearTimeout(cue);
-    trip?.cancel();
-    fade?.cancel();
-    mascot?.classList.remove('crew-active', 'crew-acting');
-    rail.hidden = true;
-    trip = fade = mascot = null;
-    retiring = false;
+    timer = null;
+    running.forEach(remove);
+    if (enabled()) queue(delay);
   }
 
-  function schedule(delay = 950) {
-    reset();
-    if (enabled()) timer = setTimeout(visit, delay);
+  function queue(delay = 100) {
+    if (!enabled()) return;
+    clearTimeout(timer);
+    timer = setTimeout(pump,delay);
   }
 
+  function nextCheck() {
+    if (!timer) queue(random(380,680));
+  }
   function textBoxes(el) {
     const range = document.createRange();
     range.selectNodeContents(el);
@@ -69,14 +96,14 @@
         : textBoxes(el)).filter(onstage);
   }
 
-  function routeThroughSpace(page, width, height) {
+  function routeThroughSpace(page, width, height, extra) {
     const frame = main.getBoundingClientRect();
     const step = frame.width > 1500 ? 22 : 16;
     const columns = Math.floor((frame.width - width - 12) / step) + 1;
     const rows = Math.floor((frame.height - height - 12) / step) + 1;
     if (columns < 2 || rows < 2) return null;
 
-    const boxes = obstacles(page,frame);
+    const boxes = [...obstacles(page,frame),...extra];
     const fits = (x,y,w,h,pad) => boxes.every(r => x + w + pad < r.left ||
       x - w - pad > r.right || y + h + pad < r.top || y - h - pad > r.bottom);
     const cells = Array.from({length: columns * rows}, (_, i) => {
@@ -141,10 +168,10 @@
     return {enter:enter.reverse(),leave};
   }
 
-  function verticalLane(page,width,height,rope) {
+  function verticalLane(page,width,height,rope,extra) {
     const frame = main.getBoundingClientRect();
     // The 3D viewport is transparent at the sides; leave its center and all text clear.
-    const boxes = obstacles(page,frame,true);
+    const boxes = [...obstacles(page,frame,true),...extra];
     const first = frame.top + height/2 + 7;
     const last = frame.bottom - height/2 - 7;
     const left = frame.left + width/2 + 4;
@@ -167,16 +194,47 @@
     return pick(awayFromRecent(long,page,l => ({x:l.x,y:rope ? l.top : l.bottom}),58));
   }
 
-  function vertical(page,kind) {
-    const {width,height} = mascot.getBoundingClientRect();
-    const rope = kind === 6;
-    const lane = verticalLane(page,width,height,rope);
+
+  function intersections(b,r,pad=0) {
+    return b.right+pad>r.left && b.left-pad<r.right &&
+      b.bottom+pad>r.top && b.top-pad<r.bottom;
+  }
+
+  function castBoxes(except) {
+    const list = [];
+    for (const s of running.values()) {
+      if (s === except || s.retiring) continue;
+      if (s.stop) list.push(s.stop);
+      if (s.rail) list.push(s.rail.getBoundingClientRect());
+      list.push(s.actor.getBoundingClientRect());
+    }
+    return list;
+  }
+
+  function finish(state) {
+    if (!running.has(state.kind)) return;
+    remove(state);
+    nextCheck();
+  }
+
+  function prepareHandoff(state, duration) {
+    clearTimeout(state.handoff);
+    state.handoff = setTimeout(() => {
+      state.ending = true;
+      queue(random(40,150));
+    }, Math.max(180,duration-random(650,970)));
+  }
+
+  function vertical(state, width, height, extra) {
+    const rope = state.kind === 6;
+    const lane = verticalLane(page,width,height,rope,extra);
     if (!lane) return false;
     const x = lane.x-width/2;
     const from = rope ? lane.top : lane.bottom;
     const to = rope ? lane.bottom : lane.top;
     remember(page,{x:lane.x,y:from},{x:lane.x,y:to});
     const hold = from+(to-from)*random(.35,.63);
+    const rail = state.rail = railTemplate.cloneNode(false);
     rail.dataset.kind = rope ? 'rope' : 'ladder';
     const propWidth = rope ? 3 : width*2/3;
     const propX = (rope ? x+width*.79 : lane.x)-propWidth/2;
@@ -184,104 +242,145 @@
     rail.style.transform = 'translate('+propX+'px,'+(lane.top-height*.48)+'px)';
     rail.style.height = lane.span+height*.92+'px';
     rail.hidden = false;
+    layer.prepend(rail);
     const key = (y,opacity,offset) => ({
-      transform:'translate3d('+x+'px,'+(y-height/2)+'px,0)', opacity, offset
+      transform:'translate3d('+x+'px,'+(y-height/2)+'px,0)',opacity,offset
     });
-    trip = mascot.animate([
+    const duration = rope ? 4700 : 5400;
+    state.trip = state.actor.animate([
       key(from,0,0),key(from+(hold-from)*.22,1,.1),
       key(hold,1,.45),key(hold,1,.57),
       key(to-(to-hold)*.18,1,.88),key(to,0,1)
-    ], {duration:rope ? 4700 : 5400,fill:'both'});
-    trip.onfinish = () => schedule(cooldown());
+    ], {duration,fill:'both'});
+    prepareHandoff(state,duration);
+    state.trip.onfinish = () => finish(state);
     return true;
   }
 
-  function visit() {
-    if (!enabled()) return;
-    const page = visiblePage();
-    if (!page) return schedule();
-    const kind = ORDER[next++ % ORDER.length];
-    mascot = crew[kind];
-    mascot.classList.add('crew-active');
-    if (kind === 6 || kind === 7) {
-      if (!vertical(page,kind)) schedule(random(800,1550));
-      return;
-    }
-    const {width,height} = mascot.getBoundingClientRect();
-    const route = routeThroughSpace(page,width,height);
-    if (!route) return schedule(random(1400,2800));
+  function horizontal(state,width,height,extra) {
+    const route = routeThroughSpace(page,width,height,extra);
+    if (!route) return false;
     const {enter,leave} = route;
-    const speed = random(90,135);
-    const walkTime = n => Math.min(4300,Math.max(1150,n*16000/speed));
+    const spot = enter.at(-1);
+    state.stop = {left:spot.x-width/2,right:spot.x+width/2,top:spot.y-height/2,bottom:spot.y+height/2};
+    const speed = random(100,140);
+    const walkTime = n => Math.min(3900,Math.max(1250,n*16000/speed));
     const inTime = walkTime(enter.length-1), outTime = walkTime(leave.length-1);
     const showTime = random(2500,3350);
+    const actor = state.actor;
     const key = (point,opacity) => ({
-      transform:'translate3d('+(point.x-width/2)+'px,'+(point.y-height/2)+'px,0)', opacity
+      transform:'translate3d('+(point.x-width/2)+'px,'+(point.y-height/2)+'px,0)',opacity
     });
-    trip = mascot.animate(enter.map((p,i) => key(p,i===0 ? 0 : i===enter.length-1 ? .92 : .77)),
-      {duration:inTime, fill:'both'});
+    state.trip = actor.animate(enter.map((p,i) => key(p,i===0 ? 0 : i===enter.length-1 ? .92 : .77)),
+      {duration:inTime,fill:'both'});
     const depart = () => {
-      if (!enabled()) return;
-      mascot.classList.remove('crew-acting');
-      trip.cancel();
-      trip = mascot.animate(leave.map((p,i) => key(p,i===leave.length-1 ? 0 : i===0 ? .92 : .77)),
+      if (state.retiring || !running.has(state.kind)) return;
+      actor.classList.remove('crew-acting');
+      state.stop = null;
+      state.trip.cancel();
+      state.trip = actor.animate(leave.map((p,i) => key(p,i===leave.length-1 ? 0 : i===0 ? .92 : .77)),
         {duration:outTime,fill:'both'});
-      trip.onfinish = () => schedule(cooldown());
+      prepareHandoff(state,outTime);
+      state.trip.onfinish = () => finish(state);
     };
-    trip.onfinish = () => {
-      if (!enabled()) return;
-      const b = mascot.getBoundingClientRect();
-      // Fonts, images or expanded content can move while a mascot is walking.
+    state.trip.onfinish = () => {
+      if (state.retiring || !running.has(state.kind)) return;
+      const b = actor.getBoundingClientRect();
       const frame = main.getBoundingClientRect();
       const blocked = b.left < frame.left || b.right > frame.right ||
         b.top < frame.top || b.bottom > frame.bottom ||
-        obstacles(page,frame).some(r => intersects(b,r,4));
+        [...obstacles(page,frame),...castBoxes(state)].some(r => intersections(b,r,3));
       if (blocked) return depart();
-      mascot.classList.add('crew-acting');
-      cue = setTimeout(depart,showTime);
+      actor.classList.add('crew-acting');
+      state.cue = setTimeout(depart,showTime);
     };
+    return true;
   }
 
-  function intersects(b,r,pad=0) {
-    return b.right+pad>r.left && b.left-pad<r.right &&
-      b.bottom+pad>r.top && b.top-pad<r.bottom;
+  function start(kind) {
+    if (running.has(kind)) return false;
+    const extra = castBoxes();
+    const actor = crew[kind];
+    const state = {kind,actor};
+    actor.classList.add('crew-active');
+    const {width,height} = actor.getBoundingClientRect();
+    const planned = kind === 6 || kind === 7 ?
+      vertical(state,width,height,extra) : horizontal(state,width,height,extra);
+    if (!planned) {
+      actor.classList.remove('crew-active');
+      return false;
+    }
+    running.set(kind,state);
+    lastCast = [kind,...lastCast].slice(0,4);
+    return true;
+  }
+
+  function pump() {
+    timer = null;
+    if (!enabled() || !page) return;
+    const frame = main.getBoundingClientRect();
+    const target = frame.width >= 1050 && frame.height >= 530 ? 3 : 2;
+    // Leave one visible slot for the original Scout canvas.
+    const cap = 3;
+    const steady = [...running.values()].filter(s => !s.ending && !s.retiring).length;
+    if (steady < target && running.size < cap) {
+      if (!round.length) round = newRound();
+      let pickIndex = -1;
+      for (let i = 0; i < round.length; i++) {
+        if (start(round[i])) {pickIndex = i;break;}
+      }
+      if (pickIndex >= 0) {
+        round.splice(pickIndex,1);
+        queue(steady < target-1 ? random(55,140) : random(240,480));
+      } else {
+        // Tiny or unusually full sections can make a particular prop impossible.
+        // Once the previous cast has left, recycle the eligible actors instead of stalling.
+        if (!running.size) round = newRound();
+        queue(random(240,540));
+      }
+    } else {
+      nextCheck();
+    }
   }
 
   function auditLayout() {
     if (auditFrame) return;
     auditFrame = requestAnimationFrame(() => {
       auditFrame = null;
-      if (!mascot || retiring || !page || !enabled()) return;
+      if (!page || !enabled()) return;
       const frame = main.getBoundingClientRect();
-      const b = mascot.getBoundingClientRect();
-      const vertical = !rail.hidden;
-      // The walking robot is narrower than its invisible set and label.
-      const occupied = vertical ? rail.getBoundingClientRect() :
-        mascot.classList.contains('crew-acting') ? b : {
-          left:b.left+b.width*.29,right:b.right-b.width*.29,
-          top:b.top+b.height*.2,bottom:b.top+b.height*.62
-        };
-      const outside = !intersects(frame,b);
-      const blocked = obstacles(page,frame,vertical).some(r => intersects(occupied,r,3));
-      if (!outside && !blocked) return;
-      retiring = true;
-      clearTimeout(cue);
-      trip.onfinish = null;
-      trip.pause();
-      const fading = fade = mascot.animate([{opacity:getComputedStyle(mascot).opacity},{opacity:0}],
-        {duration:180,fill:'both'});
-      fading.onfinish = () => {if (retiring && mascot === fading.effect.target) schedule(cooldown())};
+      const regular = obstacles(page,frame);
+      const props = obstacles(page,frame,true);
+      for (const state of running.values()) {
+        if (state.retiring) continue;
+        const b = state.actor.getBoundingClientRect();
+        const occupied = state.rail ? state.rail.getBoundingClientRect() :
+          state.actor.classList.contains('crew-acting') ? b : {
+            left:b.left+b.width*.29,right:b.right-b.width*.29,
+            top:b.top+b.height*.2,bottom:b.top+b.height*.62
+          };
+        if (intersections(frame,b) &&
+           !(state.rail ? props : regular).some(r => intersections(occupied,r,3))) continue;
+        state.retiring = state.ending = true;
+        clearTimeout(state.cue);
+        clearTimeout(state.handoff);
+        state.trip.onfinish = null;
+        state.trip.pause();
+        state.fade = state.actor.animate([{opacity:getComputedStyle(state.actor).opacity},{opacity:0}],
+          {duration:180,fill:'both'});
+        state.fade.onfinish = () => finish(state);
+      }
+      nextCheck();
     });
   }
 
-  // Do not restart a route for menus, dialogs or other clicks inside the same page.
   const changes = new MutationObserver(() => {
     const current = visiblePage(), allowed = enabled();
     if (current === page && allowed === motionAllowed) return;
     const changedPage = current !== page;
     page = current;
     motionAllowed = allowed;
-    schedule(changedPage ? random(1250,2100) : cooldown());
+    reset(changedPage ? random(1050,1600) : random(340,650));
   });
   const classes = {attributes:true,attributeFilter:['class']};
   changes.observe(document.body,classes);
@@ -291,7 +390,8 @@
   addEventListener('resize',auditLayout,{passive:true});
   reduce.addEventListener('change',() => {
     motionAllowed = enabled();
-    schedule(cooldown());
+    reset(random(340,650));
   });
-  schedule(random(800,1450));
+  round = newRound(true);
+  queue(random(600,1000));
 })();
