@@ -5,21 +5,24 @@
   const main = document.querySelector('main');
   const rail = layer.querySelector('.crew-rail');
   const ORDER = [6, 8, 0, 9, 7, 10, 3, 11, 1, 4, 2, 5];
-  let next = 0, timer, cue, mascot, trip, previousStop;
+  const recent = new WeakMap();
+  const visiblePage = () => main.querySelector('section.active');
+  let page = visiblePage(), motionAllowed = enabled();
+  let next = 0, timer, cue, mascot, trip, fade, previousStop, auditFrame, retiring = false;
 
   function enabled() {
-    return !reduce.matches && !document.hidden &&
-      !document.body.classList.contains('still') &&
-      !document.querySelector('dialog[open], footer.open');
+    return !reduce.matches && !document.body.classList.contains('still');
   }
 
   function reset() {
     clearTimeout(timer);
     clearTimeout(cue);
     trip?.cancel();
+    fade?.cancel();
     mascot?.classList.remove('crew-active', 'crew-acting');
     rail.hidden = true;
-    trip = mascot = null;
+    trip = fade = mascot = null;
+    retiring = false;
   }
 
   function schedule(delay = 950) {
@@ -35,6 +38,25 @@
 
   const random = (a, b) => a + Math.random() * (b - a);
   const pick = list => list[Math.floor(Math.random() * list.length)];
+  const cooldown = () => random(1500,3400);
+
+  function remember(page, entry, exit) {
+    const prior = recent.get(page) || [];
+    recent.set(page, [entry,exit,...prior].slice(0,6));
+  }
+
+  function awayFromRecent(list,page,point,minimum=85) {
+    const prior = recent.get(page) || [];
+    if (!prior.length) return list;
+    const gap = candidate => {
+      const p = point(candidate);
+      return Math.min(...prior.map(q => Math.hypot(p.x-q.x,p.y-q.y)));
+    };
+    const away = list.filter(candidate => gap(candidate) >= minimum);
+    if (away.length) return away;
+    const best = Math.max(...list.map(gap));
+    return list.filter(candidate => gap(candidate) >= best*.85);
+  }
 
   function obstacles(page,frame,vertical=false) {
     const onstage = box => box.bottom > frame.top && box.top < frame.bottom &&
@@ -104,7 +126,7 @@
     const furthest = Math.max(...distance.values());
     const far = search.filter(i => distance.get(i) >= Math.max(3,Math.ceil(furthest*.44)));
     if (far.length < 2) return null;
-    const start = pick(far);
+    const start = pick(awayFromRecent(far,page,i => cells[i],frame.width < 550 ? 53 : 100));
     const path = i => {
       const points = [];
       while (i >= 0) { points.push(cells[i]); i = parent.get(i); }
@@ -115,10 +137,11 @@
     const exits = far.filter(i => i !== start && path(i).at(-2) !== enter.at(-2));
     const leave = path(pick(exits.length ? exits : far.filter(i => i !== start))).reverse();
     previousStop = {page,x:cells[stop].x,y:cells[stop].y};
+    remember(page,enter[0],leave.at(-1));
     return {enter:enter.reverse(),leave};
   }
 
-  function verticalLane(page,width,height) {
+  function verticalLane(page,width,height,rope) {
     const frame = main.getBoundingClientRect();
     // The 3D viewport is transparent at the sides; leave its center and all text clear.
     const boxes = obstacles(page,frame,true);
@@ -140,17 +163,19 @@
     }
     if (!lanes.length) return null;
     const longest = Math.max(...lanes.map(l => l.span));
-    return pick(lanes.filter(l => l.span >= Math.max(128,longest*.82)));
+    const long = lanes.filter(l => l.span >= Math.max(128,longest*.82));
+    return pick(awayFromRecent(long,page,l => ({x:l.x,y:rope ? l.top : l.bottom}),58));
   }
 
   function vertical(page,kind) {
     const {width,height} = mascot.getBoundingClientRect();
-    const lane = verticalLane(page,width,height);
-    if (!lane) return false;
     const rope = kind === 6;
+    const lane = verticalLane(page,width,height,rope);
+    if (!lane) return false;
     const x = lane.x-width/2;
     const from = rope ? lane.top : lane.bottom;
     const to = rope ? lane.bottom : lane.top;
+    remember(page,{x:lane.x,y:from},{x:lane.x,y:to});
     const hold = from+(to-from)*random(.35,.63);
     rail.dataset.kind = rope ? 'rope' : 'ladder';
     const propWidth = rope ? 3 : width*2/3;
@@ -167,25 +192,24 @@
       key(hold,1,.45),key(hold,1,.57),
       key(to-(to-hold)*.18,1,.88),key(to,0,1)
     ], {duration:rope ? 4700 : 5400,fill:'both'});
-    trip.onfinish = () => schedule(random(450,900));
+    trip.onfinish = () => schedule(cooldown());
     return true;
   }
 
   function visit() {
     if (!enabled()) return;
-    const page = main.querySelector('section.active');
+    const page = visiblePage();
     if (!page) return schedule();
-    const kind = ORDER[next % ORDER.length];
+    const kind = ORDER[next++ % ORDER.length];
     mascot = crew[kind];
     mascot.classList.add('crew-active');
     if (kind === 6 || kind === 7) {
-      next++;
-      if (!vertical(page,kind)) schedule(200);
+      if (!vertical(page,kind)) schedule(random(800,1550));
       return;
     }
     const {width,height} = mascot.getBoundingClientRect();
     const route = routeThroughSpace(page,width,height);
-    if (!route) return schedule(2600);
+    if (!route) return schedule(random(1400,2800));
     const {enter,leave} = route;
     const speed = random(90,135);
     const walkTime = n => Math.min(4300,Math.max(1150,n*16000/speed));
@@ -202,29 +226,72 @@
       trip.cancel();
       trip = mascot.animate(leave.map((p,i) => key(p,i===leave.length-1 ? 0 : i===0 ? .92 : .77)),
         {duration:outTime,fill:'both'});
-      trip.onfinish = () => schedule(random(500,1400));
+      trip.onfinish = () => schedule(cooldown());
     };
     trip.onfinish = () => {
       if (!enabled()) return;
       const b = mascot.getBoundingClientRect();
       // Fonts, images or expanded content can move while a mascot is walking.
-      const blocked = obstacles(page,main.getBoundingClientRect()).some(r =>
-        b.right+4>r.left && b.left-4<r.right && b.bottom+4>r.top && b.top-4<r.bottom);
+      const frame = main.getBoundingClientRect();
+      const blocked = b.left < frame.left || b.right > frame.right ||
+        b.top < frame.top || b.bottom > frame.bottom ||
+        obstacles(page,frame).some(r => intersects(b,r,4));
       if (blocked) return depart();
-      next++;
       mascot.classList.add('crew-acting');
       cue = setTimeout(depart,showTime);
     };
   }
 
-  new MutationObserver(records => {
-    if (records.some(({target}) => target === document.body ||
-        target.matches('section, dialog, footer'))) schedule();
-  }).observe(document.body, {subtree: true, attributes: true, attributeFilter: ['class', 'open']});
-  main.addEventListener('scroll', () => schedule(1200), {capture: true, passive: true});
-  main.addEventListener('toggle', () => schedule(1200), true);
-  addEventListener('resize', () => schedule(1200), {passive: true});
-  document.addEventListener('visibilitychange', () => schedule());
-  reduce.addEventListener('change', () => schedule());
-  schedule(550);
+  function intersects(b,r,pad=0) {
+    return b.right+pad>r.left && b.left-pad<r.right &&
+      b.bottom+pad>r.top && b.top-pad<r.bottom;
+  }
+
+  function auditLayout() {
+    if (auditFrame) return;
+    auditFrame = requestAnimationFrame(() => {
+      auditFrame = null;
+      if (!mascot || retiring || !page || !enabled()) return;
+      const frame = main.getBoundingClientRect();
+      const b = mascot.getBoundingClientRect();
+      const vertical = !rail.hidden;
+      // The walking robot is narrower than its invisible set and label.
+      const occupied = vertical ? rail.getBoundingClientRect() :
+        mascot.classList.contains('crew-acting') ? b : {
+          left:b.left+b.width*.29,right:b.right-b.width*.29,
+          top:b.top+b.height*.2,bottom:b.top+b.height*.62
+        };
+      const outside = !intersects(frame,b);
+      const blocked = obstacles(page,frame,vertical).some(r => intersects(occupied,r,3));
+      if (!outside && !blocked) return;
+      retiring = true;
+      clearTimeout(cue);
+      trip.onfinish = null;
+      trip.pause();
+      const fading = fade = mascot.animate([{opacity:getComputedStyle(mascot).opacity},{opacity:0}],
+        {duration:180,fill:'both'});
+      fading.onfinish = () => {if (retiring && mascot === fading.effect.target) schedule(cooldown())};
+    });
+  }
+
+  // Do not restart a route for menus, dialogs or other clicks inside the same page.
+  const changes = new MutationObserver(() => {
+    const current = visiblePage(), allowed = enabled();
+    if (current === page && allowed === motionAllowed) return;
+    const changedPage = current !== page;
+    page = current;
+    motionAllowed = allowed;
+    schedule(changedPage ? random(1250,2100) : cooldown());
+  });
+  const classes = {attributes:true,attributeFilter:['class']};
+  changes.observe(document.body,classes);
+  main.querySelectorAll('section').forEach(section => changes.observe(section,classes));
+  main.addEventListener('scroll',auditLayout,{capture:true,passive:true});
+  main.addEventListener('toggle',auditLayout,true);
+  addEventListener('resize',auditLayout,{passive:true});
+  reduce.addEventListener('change',() => {
+    motionAllowed = enabled();
+    schedule(cooldown());
+  });
+  schedule(random(800,1450));
 })();
