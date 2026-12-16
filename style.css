@@ -416,3 +416,22 @@ body:has(dialog[open],footer.open) #roaming-crew{visibility:hidden}
 @keyframes crew-flash{0%,28%,67%,100%{opacity:0}46%,58%{opacity:1}}
 @keyframes crew-scan{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#roaming-crew{display:none}}
+
+/* Solid props make the two vertical routes readable at phone sizes. */
+.roamer.roamer--rope,.roamer.roamer--ladder{width:clamp(36px,5vw,58px);z-index:1}
+.roamer--rope{color:#9af6ff}
+.roamer--ladder{color:#ffe1a3}
+.crew-rail{position:absolute;top:0;left:0;pointer-events:none}
+.crew-rail[data-kind="rope"]{width:3px;border-radius:4px;
+ background:repeating-linear-gradient(155deg,#ddfaff 0 2px,#4298aa 2px 5px);
+ box-shadow:0 0 6px #7ce5ff66}
+.crew-rail[data-kind="rope"]::before{content:'';position:absolute;top:0;left:-4px;
+ width:9px;height:7px;border:2px solid #ccf8ff;border-radius:50%}
+.crew-rail[data-kind="ladder"]{width:19px;border-left:2px solid #e9bb72;border-right:2px solid #e9bb72;
+ background:repeating-linear-gradient(to bottom,transparent 0 10px,#edc894 10px 12px);
+ filter:drop-shadow(0 0 3px #765228)}
+.crew-rope-limb,.crew-rope-brake{animation:crew-rope-step .68s ease-in-out alternate infinite}
+.crew-climb-limb{animation:crew-rung .56s ease-in-out alternate infinite}
+.crew-climb-limb--other{animation-delay:-.56s}
+@keyframes crew-rope-step{to{transform:translateY(2px)}}
+@keyframes crew-rung{from{transform:translateY(-2px)}to{transform:translateY(3px)}}
