@@ -9,6 +9,7 @@
   const visiblePage = () => main.querySelector('section.active');
   let page = visiblePage(), motionAllowed = enabled();
   let timer, auditFrame, previousStop, round = [], lastCast = [];
+  const rotationKey = 'portfolio.crew.rotation.v1';
   const HORIZONTAL = [8,0,9,10,3,11,1,4,2,5];
 
   function enabled() {
@@ -24,11 +25,25 @@
     return list;
   }
 
-  function newRound(first = false) {
-    const list = first ? [6,8,7,...shuffle(HORIZONTAL.filter(i => i !== 8))] :
-      shuffle([6,7,...HORIZONTAL]);
-    const fresh = list.filter(i => !lastCast.includes(i));
-    return [...fresh,...list.filter(i => lastCast.includes(i))];
+  function newRound() {
+    const list = shuffle([6,7,...HORIZONTAL]);
+    return [...list.filter(i => !lastCast.includes(i)),...list.filter(i => lastCast.includes(i))];
+  }
+
+  function loadRotation() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(rotationKey) || 'null');
+      const valid = n => Number.isInteger(n) && n >= 0 && n < crew.length;
+      if (saved && Array.isArray(saved.rest) && Array.isArray(saved.recent)) {
+        round = [...new Set(saved.rest.filter(valid))];
+        lastCast = saved.recent.filter(valid).slice(0,4);
+      }
+    } catch {}
+    if (!round.length) round = newRound();
+  }
+
+  function saveRotation() {
+    try {sessionStorage.setItem(rotationKey,JSON.stringify({rest:round,recent:lastCast}));} catch {}
   }
 
   function remove(state) {
@@ -36,7 +51,7 @@
     clearTimeout(state.handoff);
     state.trip?.cancel();
     state.fade?.cancel();
-    state.actor.classList.remove('crew-active','crew-acting');
+    state.actor.classList.remove('crew-active','crew-acting','crew-compact');
     state.rail?.remove();
     running.delete(state.kind);
   }
@@ -168,7 +183,7 @@
     return {enter:enter.reverse(),leave};
   }
 
-  function verticalLane(page,width,height,rope,extra) {
+  function verticalLane(page,width,height,rope,extra,minSpan=128) {
     const frame = main.getBoundingClientRect();
     // The 3D viewport is transparent at the sides; leave its center and all text clear.
     const boxes = [...obstacles(page,frame,true),...extra];
@@ -184,13 +199,13 @@
         .filter(([a,b]) => a < b).sort((a,b) => a[0]-b[0]);
       let y = first;
       for (const [a,b] of [...blocked,[last,last]]) {
-        if (a-y >= 128) lanes.push({x,top:y,bottom:a,span:a-y});
+        if (a-y >= minSpan) lanes.push({x,top:y,bottom:a,span:a-y});
         y = Math.max(y,b);
       }
     }
     if (!lanes.length) return null;
     const longest = Math.max(...lanes.map(l => l.span));
-    const long = lanes.filter(l => l.span >= Math.max(128,longest*.82));
+    const long = lanes.filter(l => l.span >= Math.max(minSpan,longest*.82));
     return pick(awayFromRecent(long,page,l => ({x:l.x,y:rope ? l.top : l.bottom}),58));
   }
 
@@ -205,7 +220,8 @@
     for (const s of running.values()) {
       if (s === except || s.retiring) continue;
       if (s.stop) list.push(s.stop);
-      if (s.rail) list.push(s.rail.getBoundingClientRect());
+      if (!s.holding && s.corridor) list.push(s.corridor);
+      if (!s.holding && s.rail) list.push(s.rail.getBoundingClientRect());
       list.push(s.actor.getBoundingClientRect());
     }
     return list;
@@ -213,8 +229,26 @@
 
   function finish(state) {
     if (!running.has(state.kind)) return;
-    remove(state);
-    nextCheck();
+    state.holding = true;
+    state.ending = true;
+    state.stop = null;
+    queue(50);
+  }
+
+  function releaseHeld() {
+    if ([...running.values()].some(s => s.releasing)) return;
+    const ready = [...running.values()].filter(s => !s.retiring &&
+      Number(getComputedStyle(s.actor).opacity) >= .48);
+    const state = ready.find(s => s.holding);
+    // Keep two painted characters through each handoff, not just two active timers.
+    if (!state || ready.length < 3) return;
+    state.releasing = true;
+    state.fade = state.actor.animate([{opacity:getComputedStyle(state.actor).opacity},{opacity:0}],
+      {duration:260,fill:'both'});
+    state.fade.onfinish = () => {
+      remove(state);
+      nextCheck();
+    };
   }
 
   function prepareHandoff(state, duration) {
@@ -230,6 +264,7 @@
     const lane = verticalLane(page,width,height,rope,extra);
     if (!lane) return false;
     const x = lane.x-width/2;
+    state.corridor = {left:x,right:x+width,top:lane.top-height/2,bottom:lane.bottom+height/2};
     const from = rope ? lane.top : lane.bottom;
     const to = rope ? lane.bottom : lane.top;
     remember(page,{x:lane.x,y:from},{x:lane.x,y:to});
@@ -248,9 +283,9 @@
     });
     const duration = rope ? 4700 : 5400;
     state.trip = state.actor.animate([
-      key(from,0,0),key(from+(hold-from)*.22,1,.1),
+      key(from,.58,0),key(from+(hold-from)*.22,1,.1),
       key(hold,1,.45),key(hold,1,.57),
-      key(to-(to-hold)*.18,1,.88),key(to,0,1)
+      key(to-(to-hold)*.18,1,.88),key(to,.9,1)
     ], {duration,fill:'both'});
     prepareHandoff(state,duration);
     state.trip.onfinish = () => finish(state);
@@ -271,14 +306,14 @@
     const key = (point,opacity) => ({
       transform:'translate3d('+(point.x-width/2)+'px,'+(point.y-height/2)+'px,0)',opacity
     });
-    state.trip = actor.animate(enter.map((p,i) => key(p,i===0 ? 0 : i===enter.length-1 ? .92 : .77)),
+    state.trip = actor.animate(enter.map((p,i) => key(p,i===0 ? .58 : i===enter.length-1 ? 1 : .94)),
       {duration:inTime,fill:'both'});
     const depart = () => {
       if (state.retiring || !running.has(state.kind)) return;
       actor.classList.remove('crew-acting');
       state.stop = null;
       state.trip.cancel();
-      state.trip = actor.animate(leave.map((p,i) => key(p,i===leave.length-1 ? 0 : i===0 ? .92 : .77)),
+      state.trip = actor.animate(leave.map((p,i) => key(p,i===leave.length-1 ? .9 : i===0 ? 1 : .94)),
         {duration:outTime,fill:'both'});
       prepareHandoff(state,outTime);
       state.trip.onfinish = () => finish(state);
@@ -297,6 +332,38 @@
     return true;
   }
 
+  function compactRoute(state,extra) {
+    const actor = state.actor;
+    actor.classList.add('crew-compact');
+    const {width,height} = actor.getBoundingClientRect();
+    if (horizontal(state,width,height,extra)) return true;
+    // On short phones there is often no full-size stop beside the 3D computer.
+    // In that case use the narrow, transparent space along its side.
+    const down = Math.random() < .5;
+    const lane = verticalLane(page,width,height,down,extra,78);
+    if (!lane) return false;
+    const x = lane.x-width/2, from = down ? lane.top : lane.bottom, to = down ? lane.bottom : lane.top;
+    const stop = from+(to-from)*random(.34,.66);
+    const key = (y,opacity) => ({transform:'translate3d('+x+'px,'+(y-height/2)+'px,0)',opacity});
+    const inTime = random(1150,1900), outTime = random(1400,2100), showTime = random(2500,3150);
+    state.corridor = {left:x,right:x+width,top:lane.top-height/2,bottom:lane.bottom+height/2};
+    remember(page,{x:lane.x,y:from},{x:lane.x,y:to});
+    state.trip = actor.animate([key(from,.6),key(stop,.97)],{duration:inTime,fill:'both'});
+    state.trip.onfinish = () => {
+      if (!running.has(state.kind) || state.retiring) return;
+      actor.classList.add('crew-acting');
+      state.cue = setTimeout(() => {
+        if (!running.has(state.kind) || state.retiring) return;
+        actor.classList.remove('crew-acting');
+        state.trip.cancel();
+        state.trip = actor.animate([key(stop,.97),key(to,.9)],{duration:outTime,fill:'both'});
+        prepareHandoff(state,outTime);
+        state.trip.onfinish = () => finish(state);
+      },showTime);
+    };
+    return true;
+  }
+
   function start(kind) {
     if (running.has(kind)) return false;
     const extra = castBoxes();
@@ -305,9 +372,10 @@
     actor.classList.add('crew-active');
     const {width,height} = actor.getBoundingClientRect();
     const planned = kind === 6 || kind === 7 ?
-      vertical(state,width,height,extra) : horizontal(state,width,height,extra);
+      vertical(state,width,height,extra) :
+      (horizontal(state,width,height,extra) || compactRoute(state,extra));
     if (!planned) {
-      actor.classList.remove('crew-active');
+      actor.classList.remove('crew-active','crew-compact');
       return false;
     }
     running.set(kind,state);
@@ -318,6 +386,7 @@
   function pump() {
     timer = null;
     if (!enabled() || !page) return;
+    releaseHeld();
     const frame = main.getBoundingClientRect();
     const target = frame.width >= 1050 && frame.height >= 530 ? 3 : 2;
     // Leave one visible slot for the original Scout canvas.
@@ -331,12 +400,11 @@
       }
       if (pickIndex >= 0) {
         round.splice(pickIndex,1);
+        saveRotation();
         queue(steady < target-1 ? random(55,140) : random(240,480));
       } else {
-        // Tiny or unusually full sections can make a particular prop impossible.
-        // Once the previous cast has left, recycle the eligible actors instead of stalling.
-        if (!running.size) round = newRound();
-        queue(random(240,540));
+        // Keep the unplayed cast in the queue; a narrow scene should not cause repeats.
+        queue(random(230,440));
       }
     } else {
       nextCheck();
@@ -352,7 +420,7 @@
       const regular = obstacles(page,frame);
       const props = obstacles(page,frame,true);
       for (const state of running.values()) {
-        if (state.retiring) continue;
+        if (state.retiring || state.releasing) continue;
         const b = state.actor.getBoundingClientRect();
         const occupied = state.rail ? state.rail.getBoundingClientRect() :
           state.actor.classList.contains('crew-acting') ? b : {
@@ -360,7 +428,7 @@
             top:b.top+b.height*.2,bottom:b.top+b.height*.62
           };
         if (intersections(frame,b) &&
-           !(state.rail ? props : regular).some(r => intersections(occupied,r,3))) continue;
+           !(state.corridor ? props : regular).some(r => intersections(occupied,r,3))) continue;
         state.retiring = state.ending = true;
         clearTimeout(state.cue);
         clearTimeout(state.handoff);
@@ -368,7 +436,7 @@
         state.trip.pause();
         state.fade = state.actor.animate([{opacity:getComputedStyle(state.actor).opacity},{opacity:0}],
           {duration:180,fill:'both'});
-        state.fade.onfinish = () => finish(state);
+        state.fade.onfinish = () => {remove(state);nextCheck()};
       }
       nextCheck();
     });
@@ -392,6 +460,6 @@
     motionAllowed = enabled();
     reset(random(340,650));
   });
-  round = newRound(true);
+  loadRotation();
   queue(random(600,1000));
 })();
