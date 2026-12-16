@@ -11,25 +11,66 @@ function note(f,duration,volume,delay=0,type='sine'){
  osc.connect(gain).connect(bus);osc.start(at);osc.stop(at+duration+.03)
 }
 function beep(f=480){note(f,.35,.18);note(f*1.5,.28,.10,.075)}
+// Original 96 BPM score. Schedule ahead against the audio clock to avoid animation jitter.
+let echo,noise,nextTick
+function setupScore(){
+ echo=audio.createDelay(1)
+ echo.delayTime.value=.46875
+ const feedback=audio.createGain(),tone=audio.createBiquadFilter()
+ feedback.gain.value=.29;tone.frequency.value=2100
+ echo.connect(tone).connect(feedback);feedback.connect(echo);feedback.connect(bus)
+ noise=audio.createBuffer(1,Math.floor(audio.sampleRate*.3),audio.sampleRate)
+ const samples=noise.getChannelData(0)
+ for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+}
+function voice(at,f,len,vol,wave='sine',end=0,delay=false){
+ const o=audio.createOscillator(),g=audio.createGain()
+ o.type=wave;o.frequency.setValueAtTime(f,at)
+ if(end)o.frequency.exponentialRampToValueAtTime(end,at+len*.58)
+ g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.008)
+ g.gain.exponentialRampToValueAtTime(.0001,at+len)
+ o.connect(g).connect(bus);if(delay)g.connect(echo)
+ o.start(at);o.stop(at+len+.01)
+}
+function hiss(at,len,cut,level){
+ const n=audio.createBufferSource(),g=audio.createGain(),hp=audio.createBiquadFilter()
+ hp.type='highpass';hp.frequency.value=cut;n.buffer=noise
+ g.gain.setValueAtTime(level,at);g.gain.exponentialRampToValueAtTime(.0001,at+len)
+ n.connect(hp).connect(g).connect(bus);n.start(at);n.stop(at+len)
+}
 function pulse(){
  if(!enabled||!video.paused||document.hidden)return
- const root=[146.83,116.54,174.61,130.81][Math.floor(beat/8)%4]
- if(beat%4===0)note(root,2.8,.17,0,'triangle')
- note(root*[2,3,4,3,6,4,3,4][beat%8],1.1,.073)
- beat++
+ if(nextTick<audio.currentTime-.15)nextTick=audio.currentTime
+ while(nextTick<audio.currentTime+.13){
+  const i=beat%16,bar=Math.floor(beat/16)%8,at=nextTick
+  const root=55*2**([0,0,-4,-4,3,3,-2,-1][bar]/12)
+  if(i===0||i===10||i===6&&bar%2)voice(at,157,.36,.35,'sine',44)
+  if([0,3,6,8,10,14].includes(i)){
+   voice(at,root,.5,.23);voice(at,root*2,.36,.10,'triangle')
+  }
+  if(i===4||i===12){hiss(at,.21,1200,.095);voice(at,218,.16,.085,'sine',114)}
+  if(i%4===2||bar%2&&i===15)hiss(at,.09,6600,.085)
+  if(i===0)for(const n of [4,6,8.02])voice(at,root*n,3.1,.033,'triangle')
+  if([1,5,7,11,14].includes(i)){
+   const semitones=[0,7,12,15,19,12,7,3][(bar+i)%8]
+   voice(at,root*4*2**(semitones/12),.56,.064,'triangle',0,true)
+  }
+  if(bar%4===3&&i>11)voice(at,1350+i*61,.05,.028,'sine',750,true)
+  nextTick+=60/96/4;beat++
+ }
 }
 function syncSound(){
  clearInterval(timer)
  if(!bus)return
  const play=enabled&&video.paused&&!document.hidden
  bus.gain.setTargetAtTime(play?1:0,audio.currentTime,.025)
- if(play){pulse();timer=setInterval(pulse,360)}
+ if(play){nextTick=audio.currentTime+.04;pulse();timer=setInterval(pulse,55)}
 }
 sound.onclick=async()=>{
  try{
   if(!audio){
    audio=new (window.AudioContext||window.webkitAudioContext)()
-   bus=audio.createGain();bus.connect(audio.destination)
+   bus=audio.createGain();bus.connect(audio.destination);setupScore()
   }
   if(!enabled)await audio.resume()
   enabled=!enabled
@@ -48,7 +89,7 @@ motion(matchMedia('(prefers-reduced-motion: reduce)').matches)
 $('#motion').onclick=()=>motion(!window.still)
 window.changeMode=step=>{
  window.mode=modeIndex=(modeIndex+step+3)%3;$('#mode').textContent='0'+(modeIndex+1)+' / 03'
- $('.machine').style.setProperty('--fallback','url(assets/mode'+modeIndex+'.webp?v=sentinel)');beep(390+modeIndex*150)
+ $('.machine').style.setProperty('--fallback','url(assets/mode'+modeIndex+'.webp?v=verified)');beep(390+modeIndex*150)
  window.dispatchEvent(new Event('mode'))
 }
 window.changeMode(0)
@@ -71,6 +112,8 @@ all('article').forEach(card=>{
 })
 const viewer=$('#viewer')
 const docs={crypto:'Cryptography and Network Security',ml:'Introduction to Machine Learning',ai:'AI · Search Methods for Problem Solving',python:'Programming in Python',textron:'Textron India internship',juego:'Juego Studios internship',degree:'Provisional B.E. certificate'}
+const demos={'nmap-report':'Nmap Mobile App · Fictional sample report',wireatlas:'WireAtlas · Synthetic training diagram'}
+all('[data-demo]').forEach(b=>b.onclick=()=>showFile(b.dataset.demo,demos))
 const shots={game:'Naada Aata',home:'Live pitch map',practice:'Varisai practice'}
 let collection=docs,selected
 function showFile(key,group=docs){
@@ -132,7 +175,7 @@ function render(dir){
  if(at>=0&&!window.still) $('.world').animate([{transform:'scale(1)'},{transform:'scale(1.38) rotate('+(-d*6)+'deg)'},{transform:'scale(1)'}],{duration:820})
  at=i;pages[i].scrollTop=0
  document.body.classList.toggle('inside',i!==0)
- $('.world').style.filter='hue-rotate('+[0,44,-23,-62,18,-42,72,5][i]+'deg)'
+ window.terminalLine(links[i].textContent)
  $('#menu').textContent='0'+(i+1)+' / 08 · '+links[i].textContent+' ☰'
  pages[i].tabIndex=-1;pages[i].focus({preventScroll:true})
 }

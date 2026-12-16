@@ -13,14 +13,14 @@ const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:true,
 renderer.shadowMap.enabled=!low;renderer.shadowMap.type=T.PCFSoftShadowMap
 const root=new T.Group();scene.add(root)
 const unit=new T.Group();root.add(unit);unit.position.set(0,-2.07,-.6)
-scene.add(new T.HemisphereLight(0xfffffa,0xff67f4,1.65))
+scene.add(new T.HemisphereLight(0xfffffa,0x30ffd9,1.65))
 function light(x,y,z,power,color){
  let l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l);return l}
 let sun=light(-5,9,6,2.05,0xfff9ed);sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:.1,far:30})
 sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.014;sun.shadow.bias=-.0002
 light(2,4,-6,2,0x75faff)
-const shell=0xccacff,edge=0x8157d4,ink=0x242522,red=0xff2374
+const shell=0x486369,edge=0x1b4240,ink=0x242522,red=0x48ff89
 function mesh(geo,mat,x,y,z,g=unit){
  let m=new T.Mesh(geo,mat);g.add(m);m.position.set(x,y,z);m.receiveShadow=m.castShadow=true;return m}
 const cache={}
@@ -32,11 +32,11 @@ function tex(w,h){
  let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
  return [c.getContext('2d'),t]}
 function label(text,x,y,z,w,h,g=unit){
- let [c,t]=tex(512,100);c.fillStyle='#292821';c.font='bold 86px monospace';c.textAlign='center';c.fillText(text,256,80,509)
+ let [c,t]=tex(512,100);c.fillStyle='#c2ffdb';c.font='bold 86px monospace';c.textAlign='center';c.fillText(text,256,80,509)
  let l=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:true}),x,y,z,g);l.castShadow=false;return l}
 box(0,.13,0,3.05,.26,2.42,.095,ink)
 box(0,.28,0,3.27,.31,2.54,.075,edge)
-box(0,2.19,-.12,3.42,3.77,2.49,.22,0xaa77ff)
+box(0,2.19,-.12,3.42,3.77,2.49,.22,0x192e34)
 box(0,2.21,.93,3.48,3.81,.58,.17,ink)
 box(0,2.21,1.08,3.56,3.88,.54,.16)
 for(let side of [-1,1]){
@@ -56,7 +56,7 @@ box(.72,.91,1.36,1.47,.145,.062,.03,edge);box(.72,.925,1.4,1.36,.069,.021,.01,in
 box(1.24,.685,1.37,.32,.105,.075,.02,red)
 for(let i=0;i<8;i++)box(-1.39+.078*i,.73,1.355,.032,.26,.021,.009,ink)
 label('SOC-01',-1.16,1.065,1.36,.56,.115)
-box(-.705,1.06,1.366,.085,.085,.015,.007,new T.MeshBasicMaterial({color:0xff5713}))
+box(-.705,1.06,1.366,.085,.085,.015,.007,new T.MeshBasicMaterial({color:0x4eff97}))
 for(let i=0;i<3;i++)box(1.33-i*.105,3.997,1.347,.077,.138,.01,.003,[red,0xe5a13e,ink][i])
 for(let i=0;i<12;i++)box(0,3.55-i*.09,-1.368,2.66,.04,.016,.008,ink)
 box(0,1.1,-1.38,1.66,.44,.07,.03,ink)
@@ -66,9 +66,9 @@ box(0,0,0,3.89,.24,1.34,.085,shell,kb);box(0,.118,0,3.68,.046,1.16,.02,ink,kb)
 for(let row=0;row<5;row++)for(let i=0;i<16;i++){
  if(row==4&&i>3&&i<11)continue
  let wide=row==4&&i==3,hot=(!i&&!row)||(i==15&&row==2)
- let key=box(-1.695+.226*(wide?6.5:i),.198,(row-2)*.224,wide?1.787:.21,.14,.204,.032,hot?red:i<2||i>13||row==4?0xff70bb:0xf4efe0,kb)
+ let key=box(-1.695+.226*(wide?6.5:i),.198,(row-2)*.224,wide?1.787:.21,.14,.204,.032,hot?red:i<2||i>13||row==4?0x22cb88:0x22313a,kb)
 
- if(!wide)box(key.position.x,.269,key.position.z,.06,.004,.017,.001,hot?shell:0x716f68,kb)
+ if(!wide)box(key.position.x,.269,key.position.z,.06,.004,.017,.001,hot?shell:0x7bffbf,kb)
 }
 box(2.39,.15,2.21,.69,.3,1.04,.148,edge)
 box(2.39,.23,2.206,.68,.28,1.013,.136,shell)
@@ -103,21 +103,21 @@ for(const group of [unit,kb]){
 let asleep=false
 const emblem=new Image()
 emblem.onload=()=>{dirty=true}
-emblem.src='assets/sentinel.svg'
+emblem.src='assets/sentinel.svg?v=verified'
 let dirty=true;let mx=0,my=0,drag=0,dy=0,start=null,spin=0,last=0,time=0,scroll=0
 function display(t,mode){
- const c=ctx;let bg=c.createLinearGradient(0,0,130,512);bg.addColorStop(0,'#381a69');bg.addColorStop(.5,'#140f36');bg.addColorStop(1,'#1a103d');c.fillStyle=bg;c.fillRect(0,0,640,512)
+ const c=ctx;let bg=c.createLinearGradient(0,0,130,512);bg.addColorStop(0,'#0e3b2c');bg.addColorStop(.5,'#021613');bg.addColorStop(1,'#021a19');c.fillStyle=bg;c.fillRect(0,0,640,512)
  c.fillStyle='#60fff7';c.shadowColor='#00ffee';c.shadowBlur=15
  if(mode===0){
  c.font='17px monospace'
  for(let i=0;i<19;i++){
   const y=48+i*21
-  c.fillStyle=i%4?'#71ecff66':'#ad89ff99'
+  c.fillStyle=i%4?'#71ecff66':'#6dff9999'
   c.shadowBlur=0
   for(let j of [0,1])c.fillText(((i+11)*731+Math.floor(t*4)+j*7).toString(2).slice(-8),36+480*j,y)
  }
  if(emblem.naturalWidth){
-  c.shadowBlur=18;c.shadowColor='#673bff'
+  c.shadowBlur=18;c.shadowColor='#00cd69'
   c.drawImage(emblem,132+mx*22,48+my*15+Math.sin(t*2)*8,376,376)
  }
  }else if(mode===1){

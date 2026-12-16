@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
 <defs>
-<linearGradient id="rim" x2="1" y2=".6"><stop stop-color="#afffee"/><stop offset=".5" stop-color="#38ffea"/><stop offset="1" stop-color="#bc79ff"/></linearGradient>
-<linearGradient id="fabric" x2=".8" y2="1"><stop stop-color="#6157ff"/><stop offset=".6" stop-color="#292268"/><stop offset="1" stop-color="#171331"/></linearGradient>
+<linearGradient id="rim" x2="1" y2=".6"><stop stop-color="#afffee"/><stop offset=".5" stop-color="#38ffea"/><stop offset="1" stop-color="#66ff8a"/></linearGradient>
+<linearGradient id="fabric" x2=".8" y2="1"><stop stop-color="#196853"/><stop offset=".6" stop-color="#10342b"/><stop offset="1" stop-color="#071b17"/></linearGradient>
 </defs>
 <path d="M64 4Q41 9 34 22L18 65 26 76 10 86 4 110 26 117H102L124 110 118 86 102 76 110 65 94 22Q87 9 64 4Z" fill="url(#fabric)" stroke="url(#rim)" stroke-width="4" stroke-linejoin="round"/>
-<path d="M29 61Q38 34 64 26Q90 34 99 61L78 89H50Z" fill="#050927"/>
+<path d="M29 61Q38 34 64 26Q90 34 99 61L78 89H50Z" fill="#020e0c"/>
 <path d="M24 66Q31 35 64 23Q97 35 104 66Q84 39 64 37Q44 39 24 66" fill="url(#rim)"/>
 <path d="M41 51L60 58 57 64 46 61ZM87 51L68 58 71 64 82 61Z" fill="#62ffe6"/>
-<path d="M21 81H107L99 117H29Z" stroke="#98a4ff" stroke-width="3" fill="#100e31" stroke-linejoin="round"/>
+<path d="M21 81H107L99 117H29Z" stroke="#6affad" stroke-width="3" fill="#061916" stroke-linejoin="round"/>
 <path d="M51 91H59L64 101 69 91H77L67 110H61Z" fill="url(#rim)"/>
 <path d="M21 120H107" stroke="url(#rim)" stroke-width="6" stroke-linecap="round"/>
 </svg>
