@@ -123,7 +123,6 @@
     const {width,height} = mascot.getBoundingClientRect();
     const route = routeThroughSpace(page,width,height);
     if (!route) return schedule(2600);
-    next++;
     const {enter,leave} = route;
     const speed = random(90,135);
     const walkTime = n => Math.min(4300,Math.max(1150,n*16000/speed));
@@ -149,6 +148,7 @@
       const blocked = obstacles(page,main.getBoundingClientRect()).some(r =>
         b.right+4>r.left && b.left-4<r.right && b.bottom+4>r.top && b.top-4<r.bottom);
       if (blocked) return depart();
+      next++;
       mascot.classList.add('crew-acting');
       cue = setTimeout(depart,showTime);
     };
