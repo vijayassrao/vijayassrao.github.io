@@ -160,28 +160,74 @@ $('main').ontouchend=e=>{
 }
 render()
 
-// Published photo comes from the repository. A local preview never leaves the tab.
-const portrait=$('#portrait'), photo=$('#photo')
-function displayPortrait(url,preview=false){
- const image=new Image()
- image.onload=()=>{
-  portrait.src=url
-  portrait.hidden=false
-  if(preview)photo.close()
+// Keep local previews separate from the public image deployed with the site.
+const portrait=$('#portrait'),photo=$('#photo'),resetPhoto=$('#resetPhoto')
+let publishedPortrait=portrait.getAttribute('src')
+let previewURL
+if(!publishedPortrait){
+ const published=new Image()
+ published.onload=()=>{
+  publishedPortrait=published.src
+  if(!previewURL){portrait.src=publishedPortrait;portrait.hidden=false}
  }
- image.onerror=()=>{if(preview)$('#photo [role=status]').textContent='Please choose a readable JPG, PNG or WebP image.'}
- image.src=url
+ published.src='assets/profile.jpg'
 }
-displayPortrait('assets/profile.jpg')
+function photoStore(action,file){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('portfolio-photos',1)
+  request.onupgradeneeded=()=>request.result.createObjectStore('photos')
+  request.onerror=()=>reject(request.error)
+  request.onsuccess=()=>{
+   const db=request.result
+   const tx=db.transaction('photos',action==='get'?'readonly':'readwrite')
+   const store=tx.objectStore('photos')
+   const task=action==='put'?store.put(file,'preview'):store[action]('preview')
+   tx.oncomplete=()=>{db.close();resolve(task.result)}
+   tx.onabort=()=>{db.close();reject(tx.error)}
+  }
+ })
+}
+async function preview(file,save){
+ const url=URL.createObjectURL(file)
+ try{
+  const image=new Image()
+  image.src=url
+  await image.decode()
+  if(save)await photoStore('put',file)
+ }catch(error){URL.revokeObjectURL(url);throw error}
+ if(previewURL)URL.revokeObjectURL(previewURL)
+ previewURL=url
+ portrait.src=url
+ portrait.hidden=false
+ resetPhoto.hidden=false
+}
+photoStore('get').then(file=>file&&preview(file,false)).catch(()=>{})
 function photoOptions(){if(location.hash==='#photo'&&!photo.open)photo.showModal()}
 $('#choosePhoto').onclick=()=>photo.showModal()
 $('#photo button').onclick=()=>photo.close()
 photo.onclose=()=>{if(location.hash==='#photo')history.replaceState(null,'','#top')}
-$('#photo input').onchange=e=>{
+$('#photo input').onchange=async e=>{
  const file=e.target.files[0]
- if(file&&['image/jpeg','image/webp','image/png'].includes(file.type))displayPortrait(URL.createObjectURL(file),true)
- else $('#photo [role=status]').textContent='Choose a JPG, PNG or WebP image.'
  e.target.value=''
+ if(!file)return
+ const status=$('#photo [role=status]')
+ status.textContent=''
+ if(!['image/jpeg','image/webp','image/png'].includes(file.type)){
+  status.textContent='Choose a JPG, PNG or WebP image.'
+  return
+ }
+ try{await preview(file,true);photo.close()}
+ catch{status.textContent='Could not save the photo. Check the image and browser storage settings.'}
+}
+resetPhoto.onclick=async()=>{
+ try{await photoStore('delete')}
+ catch{$('#photo [role=status]').textContent='Could not remove this preview.';return}
+ URL.revokeObjectURL(previewURL)
+ previewURL=null
+ resetPhoto.hidden=true
+ if(publishedPortrait)portrait.src=publishedPortrait
+ else{portrait.removeAttribute('src');portrait.hidden=true}
+ photo.close()
 }
 addEventListener('hashchange',photoOptions)
 photoOptions()
