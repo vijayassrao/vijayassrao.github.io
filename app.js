@@ -305,20 +305,23 @@ syncPortrait()
 
 const fallback=$('#cloneFallback')
 $('#cloneFallback button').onclick=()=>fallback.close()
+// An unpinned repository URL follows the current default branch on every clone.
 all(':is(#projects,.practice) a[href^="https://github.com/vijayassrao/"]').forEach(link=>{
- const repo=link.pathname.split('/').pop()
- if(repo.toLowerCase().replace(/\.git$/,'')==='vijayassrao.github.io')return
- const command='git clone '+link.href+'.git'
+ const match=link.pathname.match(/^\/vijayassrao\/([a-z0-9_.-]+?)\/?$/i)
+ if(!match||link.search||link.hash)return
+ const repo=match[1].replace(/\.git$/i,'')
+ if(!repo||repo.toLowerCase()==='vijayassrao.github.io')return
+ const command='git clone https://github.com/vijayassrao/'+repo+'.git'
  const actions=document.createElement('div')
  actions.className='repoActions'
  const copy=document.createElement('button')
  copy.type='button'
  copy.className='clone'
- copy.title=command
+ copy.title='Clone the latest code from the default branch'
  copy.setAttribute('aria-live','polite')
  const reset=()=>{
-  copy.textContent='Copy git clone'
-  copy.setAttribute('aria-label','Copy git clone command for '+repo)
+  copy.textContent='Copy latest clone'
+  copy.setAttribute('aria-label','Copy git clone command for the latest '+repo+' code')
  }
  reset()
  link.before(actions)
