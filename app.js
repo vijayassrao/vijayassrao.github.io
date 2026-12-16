@@ -111,7 +111,7 @@ all('article').forEach(card=>{
  card.onpointerleave=()=>card.removeAttribute('style')
 })
 const viewer=$('#viewer')
-const docs={crypto:'Cryptography and Network Security',ml:'Introduction to Machine Learning',ai:'AI · Search Methods for Problem Solving',python:'Programming in Python',textron:'Textron India internship',juego:'Juego Studios internship',degree:'Provisional B.E. certificate'}
+const docs={crypto:'Cryptography and Network Security',ml:'Introduction to Machine Learning',ai:'AI · Search Methods for Problem Solving',python:'Programming in Python',textron:'Textron India internship',juego:'Juego Studios internship'}
 const demos={'nmap-report':'Nmap Mobile App · Fictional sample report',wireatlas:'WireAtlas · Synthetic training diagram'}
 all('[data-demo]').forEach(b=>b.onclick=()=>showFile(b.dataset.demo,demos))
 const shots={game:'Naada Aata',home:'Live pitch map',practice:'Varisai practice'}
