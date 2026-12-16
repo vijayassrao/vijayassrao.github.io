@@ -115,6 +115,7 @@ function render(dir){
  const i=Math.max(0,links.findIndex(a=>a.hash===location.hash))
  menu(false)
  if(i===at)return
+ if(at>=0)window.scoutReact?.()
  if(viewer.open)viewer.close()
  video.pause()
  const d=dir||Math.sign(i-at)
