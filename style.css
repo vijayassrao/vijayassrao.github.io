@@ -183,3 +183,17 @@ nav a[aria-current=page]:before{box-shadow:0 0 12px var(--mint)}
 }
 @media(max-height:550px) and (orientation:landscape){.hero h1{font-size:6vw}#portrait{width:50px}}
 @media(max-width:360px) and (max-height:650px){.hero .stage{padding:2px 0}}
+.settings .download{color:var(--mint);border:0;padding:8px 0}
+.emails{display:grid;justify-items:center;gap:8px;margin-top:22px}
+.emails a,.toolset summary{color:var(--mint);font-weight:600;cursor:pointer}
+.emails a:hover{color:var(--gold);text-decoration:underline}
+.toolset{margin-top:20px;font-size:14px}
+.essay{border-top:1px solid var(--line);margin-top:28px;padding-top:20px}
+.highlights{display:grid;grid-template-columns:1.2fr 1fr;gap:15px;margin:10px 0 18px}
+.guard{background:linear-gradient(120deg,#143d57,#182952);border:1px solid #76ffeb60;border-radius:18px;padding:14px 20px}
+.guard p,.guard small{margin:4px 0}
+.guard p{font-size:14px}
+.highlights .feature{margin:0;padding-right:12px}
+.highlights .feature img{height:100%;max-height:185px}
+@media(max-width:900px){.highlights{grid-template-columns:1fr}.highlights .feature img{height:110px}}
+@media(max-width:550px){.settings a[href="#contact"]{display:none}.settings{gap:4vw}.settings .download{font-size:12px}.emails{font-size:14px}}
