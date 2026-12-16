@@ -241,7 +241,7 @@ syncPortrait()
 
 const fallback=$('#cloneFallback')
 $('#cloneFallback button').onclick=()=>fallback.close()
-all('#projects a[href^="https://github.com/vijayassrao/"]').forEach(link=>{
+all(':is(#projects,.practice) a[href^="https://github.com/vijayassrao/"]').forEach(link=>{
  const repo=link.pathname.split('/').pop()
  const command='git clone '+link.href+'.git'
  const actions=document.createElement('div')

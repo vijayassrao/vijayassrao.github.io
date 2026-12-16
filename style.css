@@ -64,7 +64,7 @@ small{display:block;font-size:12px;margin:.5em 0}
 .feature{display:flex;background:linear-gradient(120deg,#6330ab,#b61d77);gap:18px;align-items:center;border-radius:18px;overflow:hidden;margin:8px 0 20px;font-size:14px}
 .feature img{width:122px;height:98px;object-fit:cover;object-position:center 28%}
 .feature strong{font:800 24px Outfit;margin-right:12px;color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;perspective:1300px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;perspective:1300px}
 article,.cinema,.album button,.shots button,.films button,dialog{border:1px solid var(--line);background:#271451db;border-radius:20px;overflow:hidden}
 article{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s;display:flex;flex-direction:column}
 .art img{width:100%;height:clamp(90px,17vh,210px);object-fit:cover}
@@ -308,3 +308,8 @@ dialog::backdrop{background:#010805dc}
  .brand img{height:42px}
  .brand span{padding:0;border:0}
 }
+
+.practice{margin-top:20px;border-left:2px solid var(--mint);padding:0 0 0 16px}
+.practice p{font-size:15px;margin:4px 0}
+.practice .repoActions{padding-top:6px}
+@media(min-width:761px) and (max-width:1020px){#projects .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
