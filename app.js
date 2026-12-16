@@ -119,14 +119,73 @@ let collection=docs,selected
 function showFile(key,group=docs){
  collection=group;selected=key
  const title=group[key],img=$('.paper img')
- img.alt=title;img.src='assets/'+(group===docs?'proof/':'')+key+'.png'
+ img.alt=title;img.src='assets/'+(group===docs||group===certificates?'proof/':'')+key+'.png'
+ if(group===certificates)selectCertificate(key)
  $('#caption').textContent=title
  $('.pager span').textContent=(Object.keys(group).indexOf(key)+1)+' / '+Object.keys(group).length
  if(!viewer.open)viewer.showModal()
  $('.paper').classList.remove('big');$('#zoom').textContent='＋'
  $('.paper').scrollTo(0,0);beep(460)
 }
-$('.album').innerHTML='<h3>Document gallery</h3>'+Object.entries(docs).map(([k,v])=>'<button data-doc="'+k+'"><img loading="lazy" alt="" src="assets/proof/'+k+'.png"><span>'+v+'</span></button>').join('')
+const certificateChoices=[...all('[data-certificate]')]
+const certificateEntries=Object.fromEntries(certificateChoices.map(button=>[button.dataset.certificate,{
+ title:button.querySelector('strong').textContent, detail:button.dataset.detail, hasImage:button.hasAttribute('data-image')
+}]))
+const certificateKeys=Object.keys(certificateEntries)
+const certificates=Object.fromEntries(certificateKeys.filter(key=>certificateEntries[key].hasImage).map(key=>[key,certificateEntries[key].title]))
+const certificateGallery=$('#certificate-gallery')
+const certificateImage=$('.certificate-image')
+const certificateMedia=$('.certificate-media')
+let certificateIndex=certificateKeys.indexOf(certificateChoices.find(button=>button.getAttribute('aria-pressed')==='true').dataset.certificate)
+function selectCertificate(key){
+ certificateIndex=certificateKeys.indexOf(key)
+ const {title,detail,hasImage}=certificateEntries[key],img=certificateImage.querySelector('img')
+ certificateMedia.hidden=!hasImage
+ if(hasImage){
+  img.src='assets/proof/'+key+'.png'
+  img.alt=title+' certificate'
+  certificateImage.setAttribute('aria-label','Enlarge '+title+' certificate')
+ }else{
+  img.removeAttribute('src')
+  img.alt=''
+ }
+ $('.certificate-status strong').textContent=title
+ $('.certificate-detail').textContent=detail
+ $('.certificate-image-note').hidden=hasImage
+ $('.certificate-count').textContent=(certificateIndex+1)+' / '+certificateKeys.length
+ certificateChoices.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.certificate===key)))
+}
+function stepCertificate(direction){
+ selectCertificate(certificateKeys[(certificateIndex+direction+certificateKeys.length)%certificateKeys.length])
+}
+all('[data-certificate-step]').forEach(button=>button.addEventListener('click',()=>stepCertificate(Number(button.dataset.certificateStep))))
+certificateChoices.forEach(button=>button.addEventListener('click',event=>{
+ selectCertificate(button.dataset.certificate)
+ if(event.detail>0)certificateGallery.scrollIntoView({block:'nearest'})
+}))
+certificateImage.addEventListener('click',()=>showFile(certificateKeys[certificateIndex],certificates))
+let certificateTouch
+let ignoreCertificateClick=false
+certificateGallery.addEventListener('touchstart',event=>{
+ ignoreCertificateClick=false
+ certificateTouch=event.touches.length===1?event.touches[0]:null
+},{passive:true})
+certificateGallery.addEventListener('touchend',event=>{
+ if(!certificateTouch)return
+ const touch=event.changedTouches[0]
+ const dx=touch.clientX-certificateTouch.clientX,dy=touch.clientY-certificateTouch.clientY
+ certificateTouch=null
+ if(Math.abs(dx)<45||Math.abs(dx)<2*Math.abs(dy))return
+ ignoreCertificateClick=true
+ stepCertificate(dx<0?1:-1)
+},{passive:true})
+certificateGallery.addEventListener('touchcancel',()=>{certificateTouch=null})
+certificateImage.addEventListener('click',event=>{
+ if(ignoreCertificateClick&&event.detail>0){
+  ignoreCertificateClick=false
+  event.stopImmediatePropagation()
+ }
+},true)
 all('[data-doc]').forEach(b=>b.onclick=()=>showFile(b.dataset.doc))
 $('#zoom').onclick=()=>$('#zoom').textContent=$('.paper').classList.toggle('big')?'−':'＋'
 $('.paper img').onclick=()=>$('#zoom').click()
@@ -192,11 +251,16 @@ addEventListener('keydown',e=>{
  if(document.querySelector('#photo[open],#cloneFallback[open]'))return
  if(viewer.open){if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);return}
  if(e.key==='Escape')return $('footer').classList.contains('open')?menu(false):route('#top')
+ if(e.target.closest('.certificate-gallery,.certificate-choice')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+  e.preventDefault()
+  stepCertificate(e.key==='ArrowRight'?1:-1)
+  return
+ }
  if(e.target.closest('video,.machine'))return
  if(e.key==='ArrowLeft'||e.key==='ArrowRight')moveByScene(e.key==='ArrowRight'?1:-1)
 })
 let touch
-$('main').ontouchstart=e=>touch=e.target.closest('video,.machine')?null:e.touches[0]
+$('main').ontouchstart=e=>touch=e.target.closest('video,.machine,.certificate-gallery,.certificate-choice')?null:e.touches[0]
 $('main').ontouchend=e=>{
  if(!touch)return
  const dx=e.changedTouches[0].clientX-touch.clientX

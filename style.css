@@ -65,15 +65,13 @@ small{display:block;font-size:12px;margin:.5em 0}
 .feature img{width:122px;height:98px;object-fit:cover;object-position:center 28%}
 .feature strong{font:800 24px Outfit;margin-right:12px;color:var(--gold)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;perspective:1300px}
-article,.cinema,.album button,.shots button,.films button,dialog{border:1px solid var(--line);background:#271451db;border-radius:20px;overflow:hidden}
+article,.cinema,.shots button,.films button,dialog{border:1px solid var(--line);background:#271451db;border-radius:20px;overflow:hidden}
 article{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s;display:flex;flex-direction:column}
 .art img{width:100%;height:clamp(90px,17vh,210px);object-fit:cover}
 .copy{padding:14px 18px 20px;font-size:14px;display:flex;flex-direction:column;flex:1}
 .copy h3{font-size:23px}.copy small{font-size:10px}.copy a{margin-top:auto}
-.album{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:11px}
-.album h3{grid-column:1/-1;margin-bottom:10px}
-.album button,.shots button,.films button{border-radius:12px;padding-bottom:6px}
-.album img,.shots img{width:100%;height:9vh;display:block;object-fit:cover;margin-bottom:5px}
+.shots button,.films button{border-radius:12px;padding-bottom:6px}
+.shots img{width:100%;height:9vh;display:block;object-fit:cover;margin-bottom:5px}
 .ceh svg{width:55px;color:var(--gold)}.ceh p{margin:0}
 .courses{margin-top:22px}
 .credentials{padding:0;list-style:none;margin:0}
@@ -236,7 +234,7 @@ p,.credentials span{color:#cee7de}
 .settings .download{border:0;background:none}
 .btn.primary,.btn:hover,footer button:hover{background:var(--mint);color:#031a12;box-shadow:0 0 24px #19ff7e25}
 nav a[aria-current=page]:before{box-shadow:0 0 12px var(--mint)}
-article,.cinema,dialog,.album button,.films button,.shots button,.current,.guard{background:linear-gradient(130deg,#0b251f,#04120ff5);border:1px solid var(--line);border-radius:12px}
+article,.cinema,dialog,.films button,.shots button,.current,.guard{background:linear-gradient(130deg,#0b251f,#04120ff5);border:1px solid var(--line);border-radius:12px}
 video,.films button[aria-pressed=true]{background:#0b3427}
 dialog::backdrop{background:#010805dc}
 .skills span{border-radius:5px}
@@ -313,3 +311,26 @@ dialog::backdrop{background:#010805dc}
 .practice p{font-size:15px;margin:4px 0}
 .practice .repoActions{padding-top:6px}
 @media(min-width:761px) and (max-width:1020px){#projects .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* One certificate at a time; the source list stays visible. */
+#certifications .inner{align-items:start}
+.certificate-pane{min-width:0;width:100%}
+.certificate-gallery{margin:0;border:1px solid var(--line);border-radius:12px;background:#0b251f;overflow:hidden}
+.certificate-image{display:grid;place-items:center;width:100%;height:clamp(180px,32vh,365px);padding:12px;background:#04120f;touch-action:pan-y}
+.certificate-image:hover,.certificate-controls button:hover,.certificate-choice:hover{transform:none}
+.certificate-image img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.certificate-controls{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;padding:8px;text-align:center}
+.certificate-controls button{min-height:44px;border-radius:8px;border:1px solid var(--line);font-size:20px}
+.certificate-status strong{display:block;font-size:14px;line-height:1.25}
+.certificate-status small{margin:.2em 0 0}
+.credentials .certificate-choice{display:block;width:100%;padding:6px 10px;text-align:left;border-left:2px solid transparent;border-radius:4px}
+.credentials .certificate-choice[aria-pressed="true"]{border-color:var(--mint);background:#70fff116;color:var(--mint)}
+.certificate-choice:focus-visible,.certificate-image:focus-visible,.certificate-controls button:focus-visible,.certificate-gallery:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+@media(max-width:760px),(max-aspect-ratio:4/5){#certifications .inner{align-items:stretch}}
+
+.certificate-picker h3{margin:0 0 8px}
+.certificate-detail{display:block;margin:.35rem 0;color:#cee7de;font-size:12px;line-height:1.35}
+.certificate-status .certificate-image-note{text-transform:none;letter-spacing:normal;color:#cee7de}
+.certificate-gallery [hidden]{display:none}
+.certificate-gallery{touch-action:pan-y}
+.certificate-gallery:has(.certificate-media[hidden]) .certificate-controls{min-height:125px}
