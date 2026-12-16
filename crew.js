@@ -3,7 +3,8 @@
   const crew = [...layer.querySelectorAll('.roamer')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const main = document.querySelector('main');
-  const ORDER = [0, 3, 1, 4, 2, 5];
+  const rail = layer.querySelector('.crew-rail');
+  const ORDER = [6, 0, 7, 3, 1, 4, 2, 5];
   let next = 0, timer, cue, mascot, trip, previousStop;
 
   function enabled() {
@@ -17,6 +18,7 @@
     clearTimeout(cue);
     trip?.cancel();
     mascot?.classList.remove('crew-active', 'crew-acting');
+    rail.hidden = true;
     trip = mascot = null;
   }
 
@@ -114,12 +116,70 @@
     return {enter:enter.reverse(),leave};
   }
 
+  function verticalLane(page,width,height) {
+    const frame = main.getBoundingClientRect();
+    const boxes = obstacles(page,frame);
+    const first = frame.top + height/2 + 7;
+    const last = frame.bottom - height/2 - 7;
+    const left = frame.left + width/2 + 4;
+    const right = frame.right - width/2 - 6;
+    const lanes = [];
+    // A single clear column keeps the prop and the robot out of the text.
+    for (let x = left; x <= right; x += 6) {
+      const blocked = boxes.filter(r => x+width/2+4>r.left && x-width/2-4<r.right)
+        .map(r => [Math.max(first,r.top-height/2-5),Math.min(last,r.bottom+height/2+5)])
+        .filter(([a,b]) => a < b).sort((a,b) => a[0]-b[0]);
+      let y = first;
+      for (const [a,b] of [...blocked,[last,last]]) {
+        if (a-y >= 128) lanes.push({x,top:y,bottom:a,span:a-y});
+        y = Math.max(y,b);
+      }
+    }
+    if (!lanes.length) return null;
+    const longest = Math.max(...lanes.map(l => l.span));
+    return pick(lanes.filter(l => l.span >= Math.max(128,longest*.82)));
+  }
+
+  function vertical(page,kind) {
+    const {width,height} = mascot.getBoundingClientRect();
+    const lane = verticalLane(page,width,height);
+    if (!lane) return false;
+    const rope = kind === 6;
+    const x = lane.x-width/2;
+    const from = rope ? lane.top : lane.bottom;
+    const to = rope ? lane.bottom : lane.top;
+    const hold = from+(to-from)*random(.35,.63);
+    rail.dataset.kind = rope ? 'rope' : 'ladder';
+    const propWidth = rope ? 3 : width*2/3;
+    const propX = (rope ? x+width*.79 : lane.x)-propWidth/2;
+    rail.style.width = propWidth+'px';
+    rail.style.transform = 'translate('+propX+'px,'+(lane.top-height*.48)+'px)';
+    rail.style.height = lane.span+height*.92+'px';
+    rail.hidden = false;
+    const key = (y,opacity,offset) => ({
+      transform:'translate3d('+x+'px,'+(y-height/2)+'px,0)', opacity, offset
+    });
+    trip = mascot.animate([
+      key(from,0,0),key(from+(hold-from)*.22,1,.1),
+      key(hold,1,.45),key(hold,1,.57),
+      key(to-(to-hold)*.18,1,.88),key(to,0,1)
+    ], {duration:rope ? 4700 : 5400,fill:'both'});
+    trip.onfinish = () => schedule(random(450,900));
+    return true;
+  }
+
   function visit() {
     if (!enabled()) return;
     const page = main.querySelector('section.active');
     if (!page) return schedule();
-    mascot = crew[ORDER[next % ORDER.length]];
+    const kind = ORDER[next % ORDER.length];
+    mascot = crew[kind];
     mascot.classList.add('crew-active');
+    if (kind >= 6) {
+      next++;
+      if (!vertical(page,kind)) schedule(200);
+      return;
+    }
     const {width,height} = mascot.getBoundingClientRect();
     const route = routeThroughSpace(page,width,height);
     if (!route) return schedule(2600);
