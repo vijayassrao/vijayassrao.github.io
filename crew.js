@@ -4,7 +4,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const main = document.querySelector('main');
   const rail = layer.querySelector('.crew-rail');
-  const ORDER = [6, 0, 7, 3, 1, 4, 2, 5];
+  const ORDER = [6, 8, 0, 9, 7, 10, 3, 11, 1, 4, 2, 5];
   let next = 0, timer, cue, mascot, trip, previousStop;
 
   function enabled() {
@@ -178,7 +178,7 @@
     const kind = ORDER[next % ORDER.length];
     mascot = crew[kind];
     mascot.classList.add('crew-active');
-    if (kind >= 6) {
+    if (kind === 6 || kind === 7) {
       next++;
       if (!vertical(page,kind)) schedule(200);
       return;
