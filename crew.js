@@ -34,6 +34,15 @@
   const random = (a, b) => a + Math.random() * (b - a);
   const pick = list => list[Math.floor(Math.random() * list.length)];
 
+  function obstacles(page,frame) {
+    const onstage = box => box.bottom > frame.top && box.top < frame.bottom &&
+      box.right > frame.left && box.left < frame.right && box.width > 0 && box.height > 0;
+    return [...page.querySelectorAll('h1,h2,h3,p,li,a,button,summary,small,.role,.label,.skills span,video,img,.machine')]
+      .filter(el => onstage(el.getBoundingClientRect()) && getComputedStyle(el).visibility === 'visible')
+      .flatMap(el => el.matches('a,button,summary,video,img,.machine,.skills span') ?
+        [el.getBoundingClientRect()] : textBoxes(el)).filter(onstage);
+  }
+
   function routeThroughSpace(page, width, height) {
     const frame = main.getBoundingClientRect();
     const step = frame.width > 1500 ? 22 : 16;
@@ -41,12 +50,7 @@
     const rows = Math.floor((frame.height - height - 12) / step) + 1;
     if (columns < 2 || rows < 2) return null;
 
-    const onstage = box => box.bottom > frame.top && box.top < frame.bottom &&
-      box.right > frame.left && box.left < frame.right && box.width > 0 && box.height > 0;
-    const boxes = [...page.querySelectorAll('h1,h2,h3,p,li,a,button,summary,small,.role,.label,.skills span,video,img,.machine')]
-      .filter(el => onstage(el.getBoundingClientRect()) && getComputedStyle(el).visibility === 'visible')
-      .flatMap(el => el.matches('a,button,summary,video,img,.machine,.skills span') ?
-        [el.getBoundingClientRect()] : textBoxes(el)).filter(onstage);
+    const boxes = obstacles(page,frame);
     const fits = (x,y,w,h,pad) => boxes.every(r => x + w + pad < r.left ||
       x - w - pad > r.right || y + h + pad < r.top || y - h - pad > r.bottom);
     const cells = Array.from({length: columns * rows}, (_, i) => {
@@ -130,17 +134,23 @@
     });
     trip = mascot.animate(enter.map((p,i) => key(p,i===0 ? 0 : i===enter.length-1 ? .92 : .77)),
       {duration:inTime, fill:'both'});
+    const depart = () => {
+      if (!enabled()) return;
+      mascot.classList.remove('crew-acting');
+      trip.cancel();
+      trip = mascot.animate(leave.map((p,i) => key(p,i===leave.length-1 ? 0 : i===0 ? .92 : .77)),
+        {duration:outTime,fill:'both'});
+      trip.onfinish = () => schedule(random(500,1400));
+    };
     trip.onfinish = () => {
       if (!enabled()) return;
+      const b = mascot.getBoundingClientRect();
+      // Fonts, images or expanded content can move while a mascot is walking.
+      const blocked = obstacles(page,main.getBoundingClientRect()).some(r =>
+        b.right+4>r.left && b.left-4<r.right && b.bottom+4>r.top && b.top-4<r.bottom);
+      if (blocked) return depart();
       mascot.classList.add('crew-acting');
-      cue = setTimeout(() => {
-        if (!enabled()) return;
-        mascot.classList.remove('crew-acting');
-        trip.cancel();
-        trip = mascot.animate(leave.map((p,i) => key(p,i===leave.length-1 ? 0 : i===0 ? .92 : .77)),
-          {duration:outTime,fill:'both'});
-        trip.onfinish = () => schedule(random(500,1400));
-      },showTime);
+      cue = setTimeout(depart,showTime);
     };
   }
 
