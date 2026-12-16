@@ -4,7 +4,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const main = document.querySelector('main');
   const ORDER = [0, 3, 1, 4, 2, 5];
-  let next = 0, timer, cue, mascot, trip, glow;
+  let next = 0, timer, cue, mascot, trip, previousStop;
 
   function enabled() {
     return !reduce.matches && !document.hidden &&
@@ -16,9 +16,8 @@
     clearTimeout(timer);
     clearTimeout(cue);
     trip?.cancel();
-    glow?.cancel();
     mascot?.classList.remove('crew-active', 'crew-acting');
-    trip = glow = mascot = null;
+    trip = mascot = null;
   }
 
   function schedule(delay = 950) {
@@ -32,89 +31,116 @@
     return [...range.getClientRects()].filter(box => box.width > 1 && box.height > 1);
   }
 
-  function stage(page, width, height, turn) {
+  const random = (a, b) => a + Math.random() * (b - a);
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+
+  function routeThroughSpace(page, width, height) {
     const frame = main.getBoundingClientRect();
-    const left = 5, right = frame.right - width - 7;
-    const top = frame.top + 7, bottom = frame.bottom - height - 7;
-    if (right < left || bottom < top) return null;
-    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+    const step = frame.width > 1500 ? 22 : 16;
+    const columns = Math.floor((frame.width - width - 12) / step) + 1;
+    const rows = Math.floor((frame.height - height - 12) / step) + 1;
+    if (columns < 2 || rows < 2) return null;
+
     const onstage = box => box.bottom > frame.top && box.top < frame.bottom &&
       box.right > frame.left && box.left < frame.right && box.width > 0 && box.height > 0;
-
-    const landmarks = [...page.querySelectorAll('.role b, h2 b, h1 span, h2, h3')].filter(el =>
-      onstage(el.getBoundingClientRect()) && getComputedStyle(el).visibility === 'visible');
-    // Prefer titles and short labels, but take turns between visible landmarks.
-    const accents = landmarks.filter(el => el.matches('.role b, h2 b, h1 span'));
-    const labels = Array.from(new Set([...accents, ...landmarks.filter(el =>
-      !el.matches('h2:has(b), h1:has(span)'))])).slice(0, 4);
-    const target = labels.length ? labels[turn % labels.length] : null;
-    const box = target?.getBoundingClientRect();
-    const tx = box ? box.left + box.width / 2 : frame.width / 2;
-    const ty = box ? box.top + box.height / 2 : (top + bottom) / 2;
-    const protectedRects = [...page.querySelectorAll('h1,h2,h3,p,a,button,summary,.role,.label,.skills span,video,img,.machine')]
+    const boxes = [...page.querySelectorAll('h1,h2,h3,p,li,a,button,summary,small,.role,.label,.skills span,video,img,.machine')]
       .filter(el => onstage(el.getBoundingClientRect()) && getComputedStyle(el).visibility === 'visible')
       .flatMap(el => el.matches('a,button,summary,video,img,.machine,.skills span') ?
-        [el.getBoundingClientRect()] : textBoxes(el));
-    const options = [];
-    const xs = [box?.right + 14, box?.left - width - 14, tx - width / 2];
-    const ys = [ty - height * .44, box?.bottom + 9, box?.top - height - 9];
-    for (let x = left; x <= right; x += 18) xs.push(x);
-    for (let y = top; y <= bottom; y += 16) ys.push(y);
-    xs.push(right);
-    ys.push(bottom);
-    for (const dx of xs) for (const dy of ys) {
-      if (!Number.isFinite(dx + dy)) continue;
-      const x = clamp(dx, left, right), y = clamp(dy, top, bottom);
-      if (protectedRects.some(r => x + width + 5 > r.left && x - 5 < r.right &&
-          y + height + 5 > r.top && y - 5 < r.bottom)) continue;
-      const score = Math.hypot(x + width / 2 - tx, y + height / 2 - ty);
-      options.push({x, y, score});
+        [el.getBoundingClientRect()] : textBoxes(el)).filter(onstage);
+    const fits = (x,y,w,h,pad) => boxes.every(r => x + w + pad < r.left ||
+      x - w - pad > r.right || y + h + pad < r.top || y - h - pad > r.bottom);
+    const cells = Array.from({length: columns * rows}, (_, i) => {
+      const x = frame.left + 6 + width / 2 + (i % columns) * step;
+      const y = frame.top + 6 + height / 2 + Math.floor(i / columns) * step;
+      // Only the robot is visible while walking. A vignette needs more room.
+      return {i,x,y,path:fits(x,y,width*.23,height*.32,step/2+5),
+        stop:fits(x,y,width/2,height/2,5)};
+    });
+    const neighbours = i => {
+      const x = i % columns;
+      return [i-columns,i+columns,x ? i-1 : -1,x+1<columns ? i+1 : -1]
+        .filter(j => cells[j]?.path);
+    };
+    const visited = new Set(), groups = [];
+    for (const first of cells) {
+      if (!first.path || visited.has(first.i)) continue;
+      const group = [first.i];
+      visited.add(first.i);
+      for (let n = 0; n < group.length; n++) for (const j of neighbours(group[n])) {
+        if (visited.has(j)) continue;
+        visited.add(j);
+        group.push(j);
+      }
+      if (group.length >= 7) groups.push(group);
     }
-    options.sort((a, b) => a.score - b.score);
-    const spot = options[0];
-    if (!spot) {
-      const edge = turn % 2 ? right : left;
-      return {x: edge, y: clamp(top + (bottom - top) * .42, top, bottom), left, right, top, bottom, quiet: true};
+    let starts = groups.flatMap(group => group.filter(i => cells[i].stop));
+    if (!starts.length) return null;
+    if (previousStop?.page === page) {
+      const other = starts.filter(i => Math.hypot(cells[i].x-previousStop.x,cells[i].y-previousStop.y) > 75);
+      if (other.length) starts = other;
     }
-    return {...spot, left, right, top, bottom, target: spot.score < 195 ? target : null};
+    const stop = pick(starts);
+    const parent = new Map([[stop,-1]]), distance = new Map([[stop,0]]), search = [stop];
+    // Randomize which equally short path gets picked.
+    const flip = Math.random() < .5;
+    for (let n = 0; n < search.length; n++) {
+      const i = search[n], links = neighbours(i);
+      if (flip) links.reverse();
+      for (const j of links) {
+        if (parent.has(j)) continue;
+        parent.set(j,i);
+        distance.set(j,distance.get(i)+1);
+        search.push(j);
+      }
+    }
+    const furthest = Math.max(...distance.values());
+    const far = search.filter(i => distance.get(i) >= Math.max(3,Math.ceil(furthest*.44)));
+    if (far.length < 2) return null;
+    const start = pick(far);
+    const path = i => {
+      const points = [];
+      while (i >= 0) { points.push(cells[i]); i = parent.get(i); }
+      return points;
+    };
+    const enter = path(start);
+    // Prefer leaving by a different side of the stopping point, when possible.
+    const exits = far.filter(i => i !== start && path(i).at(-2) !== enter.at(-2));
+    const leave = path(pick(exits.length ? exits : far.filter(i => i !== start))).reverse();
+    previousStop = {page,x:cells[stop].x,y:cells[stop].y};
+    return {enter:enter.reverse(),leave};
   }
 
   function visit() {
     if (!enabled()) return;
     const page = main.querySelector('section.active');
     if (!page) return schedule();
-    const turn = next++;
-    mascot = crew[ORDER[turn % ORDER.length]];
+    mascot = crew[ORDER[next % ORDER.length]];
     mascot.classList.add('crew-active');
-    const {width, height} = mascot.getBoundingClientRect();
-    const p = stage(page, width, height, turn);
-    if (!p) return schedule(1800);
-    const L = p.left - width - 5, R = p.right + width + 16;
-    const high = p.top + 2, mid = p.top + (p.bottom - p.top) * .53, low = p.bottom;
-    const starts = [[L, low], [R, high], [L, mid], [R, low], [L, high], [R, mid]];
-    const exits = [[R, high], [L, mid], [R, low], [L, high], [R, mid], [L, low]];
-    const k = turn % starts.length;
-    const [sx, sy] = starts[k], [ex, ey] = exits[k];
-    const corner = sx === L ? p.left : p.right;
-    const leave = ex === L ? p.left : p.right;
-    const key = (x, y, opacity, offset) => ({transform: 'translate3d('+x+'px,'+y+'px,0)', opacity, offset});
-    const opacity = p.quiet ? .46 : .86;
+    const {width,height} = mascot.getBoundingClientRect();
+    const route = routeThroughSpace(page,width,height);
+    if (!route) return schedule(2600);
+    next++;
+    const {enter,leave} = route;
+    const speed = random(90,135);
+    const walkTime = n => Math.min(4300,Math.max(1150,n*16000/speed));
+    const inTime = walkTime(enter.length-1), outTime = walkTime(leave.length-1);
+    const showTime = random(2500,3350);
+    const duration = inTime+showTime+outTime;
+    const key = (point,opacity,time) => ({
+      transform:'translate3d('+(point.x-width/2)+'px,'+(point.y-height/2)+'px,0)',
+      opacity, offset:time/duration
+    });
     trip = mascot.animate([
-      key(sx, sy, 0, 0), key(corner, sy, .6, .12), key(corner, p.y, .62, .22),
-      key(p.x, p.y, opacity, .34), key(p.x, p.y, opacity, .69),
-      key(leave, p.y, .58, .79), key(leave, ey, .56, .91), key(ex, ey, 0, 1)
-    ], {duration: 8200, fill: 'both'});
+      ...enter.map((p,i) => key(p,i===0 ? 0 : i===enter.length-1 ? .92 : .77,i*inTime/(enter.length-1))),
+      ...leave.map((p,i) => key(p,i===leave.length-1 ? 0 : i===0 ? .92 : .77,
+        inTime+showTime+i*outTime/(leave.length-1)))
+    ], {duration,fill:'both'});
     cue = setTimeout(() => {
       if (!enabled()) return;
       mascot.classList.add('crew-acting');
-      if (p.target) glow = p.target.animate([
-        {textShadow: 'none'},
-        {textShadow: '0 0 7px currentColor, 0 0 16px '+getComputedStyle(mascot).color},
-        {textShadow: 'none'}
-      ], {duration: 1300, iterations: 2, easing: 'ease-in-out'});
-      cue = setTimeout(() => mascot?.classList.remove('crew-acting'), 2850);
-    }, 2788);
-    trip.onfinish = () => schedule(750);
+      cue = setTimeout(() => mascot?.classList.remove('crew-acting'),showTime);
+    },inTime);
+    trip.onfinish = () => schedule(random(500,1400));
   }
 
   new MutationObserver(records => {
