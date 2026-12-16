@@ -1,0 +1,16 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Rao;Vijaya;S;;
+FN:Vijaya S Rao
+ORG:Bell Flight
+TITLE:Engineer II
+EMAIL;TYPE=INTERNET,PREF:vijayassrao@gmail.com
+EMAIL;TYPE=INTERNET:vijaya.ss.rao20012000@gmail.com
+URL:https://vijayassrao.github.io/
+item1.URL:https://github.com/vijayassrao
+item1.X-ABLabel:GitHub
+item2.URL:https://www.linkedin.com/in/vijayasrao/
+item2.X-ABLabel:LinkedIn
+item3.URL:https://vijayassrao.github.io/Vijaya_S_Rao_Resume.pdf
+item3.X-ABLabel:Resume
+END:VCARD

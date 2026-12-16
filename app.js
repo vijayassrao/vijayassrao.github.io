@@ -189,7 +189,7 @@ $('#next').onclick=()=>moveByScene(1)
 all('a[href^="#"]').forEach(a=>a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();route(a.hash)}})
 addEventListener('hashchange',()=>render())
 addEventListener('keydown',e=>{
- if($("#photo").open)return
+ if(document.querySelector('#photo[open],#cloneFallback[open]'))return
  if(viewer.open){if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);return}
  if(e.key==='Escape')return $('footer').classList.contains('open')?menu(false):route('#top')
  if(e.target.closest('video,.machine'))return
@@ -204,66 +204,55 @@ $('main').ontouchend=e=>{
 }
 render()
 
-// Keep local previews separate from the public image deployed with the site.
-const portrait=$('#portrait'),photo=$('#photo'),resetPhoto=$('#resetPhoto')
-const publishedPortrait=portrait.getAttribute('src')
-let previewURL
-function photoStore(action,file){
- return new Promise((resolve,reject)=>{
-  const request=indexedDB.open('portfolio-photos',1)
-  request.onupgradeneeded=()=>request.result.createObjectStore('photos')
-  request.onerror=()=>reject(request.error)
-  request.onsuccess=()=>{
-   const db=request.result
-   const tx=db.transaction('photos',action==='get'?'readonly':'readwrite')
-   const store=tx.objectStore('photos')
-   const task=action==='put'?store.put(file,'preview'):store[action]('preview')
-   tx.oncomplete=()=>{db.close();resolve(task.result)}
-   tx.onabort=()=>{db.close();reject(tx.error)}
-  }
- })
-}
-async function preview(file,save){
- const url=URL.createObjectURL(file)
- try{
-  const image=new Image()
-  image.src=url
-  await image.decode()
-  if(save)await photoStore('put',file)
- }catch(error){URL.revokeObjectURL(url);throw error}
- if(previewURL)URL.revokeObjectURL(previewURL)
- previewURL=url
- portrait.src=url
- portrait.hidden=false
- resetPhoto.hidden=false
-}
-photoStore('get').then(file=>file&&preview(file,false)).catch(()=>{})
-function photoOptions(){if(location.hash==='#photo'&&!photo.open)photo.showModal()}
-$('#choosePhoto').onclick=()=>photo.showModal()
+const photo=$('#photo')
+$('#viewPhoto').onclick=()=>photo.showModal()
 $('#photo button').onclick=()=>photo.close()
-photo.onclose=()=>{if(location.hash==='#photo')history.replaceState(null,'','#top')}
-$('#photo input').onchange=async e=>{
- const file=e.target.files[0]
- e.target.value=''
- if(!file)return
- const status=$('#photo [role=status]')
- status.textContent=''
- if(!['image/jpeg','image/webp','image/png'].includes(file.type)){
-  status.textContent='Choose a JPG, PNG or WebP image.'
-  return
+photo.onclick=e=>{if(e.target===photo)photo.close()}
+function syncPortrait(){
+ if(location.hash==='#photo'){
+  history.replaceState(null,'','#top')
+  photo.showModal()
  }
- try{await preview(file,true);photo.close()}
- catch{status.textContent='Could not save the photo. Check the image and browser storage settings.'}
+ else if(photo.open)photo.close()
 }
-resetPhoto.onclick=async()=>{
- try{await photoStore('delete')}
- catch{$('#photo [role=status]').textContent='Could not remove this preview.';return}
- URL.revokeObjectURL(previewURL)
- previewURL=null
- resetPhoto.hidden=true
- if(publishedPortrait)portrait.src=publishedPortrait
- else{portrait.removeAttribute('src');portrait.hidden=true}
- photo.close()
-}
-addEventListener('hashchange',photoOptions)
-photoOptions()
+
+addEventListener('hashchange',syncPortrait)
+syncPortrait()
+
+const fallback=$('#cloneFallback')
+$('#cloneFallback button').onclick=()=>fallback.close()
+all('#projects a[href^="https://github.com/vijayassrao/"]').forEach(link=>{
+ const repo=link.pathname.split('/').pop()
+ const command='git clone '+link.href+'.git'
+ const actions=document.createElement('div')
+ actions.className='repoActions'
+ const copy=document.createElement('button')
+ copy.type='button'
+ copy.className='clone'
+ copy.title=command
+ copy.setAttribute('aria-live','polite')
+ const reset=()=>{
+  copy.textContent='Copy git clone'
+  copy.setAttribute('aria-label','Copy git clone command for '+repo)
+ }
+ reset()
+ link.before(actions)
+ actions.append(link,copy)
+ let timer
+ copy.onclick=async()=>{
+  clearTimeout(timer)
+  try{
+   await navigator.clipboard.writeText(command)
+   copy.textContent='Copied ✓'
+   copy.setAttribute('aria-label','Copied clone command for '+repo)
+   timer=setTimeout(reset,2100)
+  }catch{
+   reset()
+   const field=$('#cloneFallback textarea')
+   field.value=command
+   fallback.showModal()
+   field.focus()
+   field.select()
+  }
+ }
+})

@@ -138,10 +138,6 @@ body{font-size:14px}
 @media(min-width:1021px){#projects .inner{padding:12px 0}}
 @media(max-height:550px) and (orientation:landscape){.stage{display:grid;grid-template-columns:1fr 1fr}.rig{height:65vh}.role{font-size:3.8vh}h1{font-size:7vw}.actions{margin-top:14px}.btn{font-size:11px;padding:8px}.label{font-size:10px}}
 #portrait{width:clamp(56px,9vh,96px);aspect-ratio:1;object-fit:cover;border-radius:50%;padding:3px;background:linear-gradient(140deg,var(--gold),var(--pink),var(--mint))}
-#portrait:not([hidden])+i{display:none}
-#photo{width:min(94vw,460px);padding:24px}
-#photo input{max-width:100%}
-#photo input::file-selector-button{border:0;padding:10px;border-radius:8px;background:var(--gold);cursor:pointer}
 html{--gold:#69ffe0;--mint:#69ffe0;background:#100f32}
 .world{background:radial-gradient(ellipse at 74% 43%,#16628f 0%,transparent 39%),radial-gradient(ellipse at 60% 80%,#6924ba 0%,transparent 62%),linear-gradient(115deg,#061c30,#231452 60%,#160c40)}
 .sun{display:none}
@@ -155,9 +151,6 @@ h1 b{color:#d099ff}
 .label{color:#bcfff1}
 .primary,.btn:hover,footer button:hover{box-shadow:0 4px #6288fa}
 nav a[aria-current=page]:before{box-shadow:0 0 12px var(--mint)}
-#choosePhoto{display:grid;place-items:center;border-radius:50%;border:1px dashed var(--mint);background:#153752;color:var(--mint);min-width:44px;min-height:44px}
-#choosePhoto svg{width:24px}
-#portrait:not([hidden])+svg{display:none}
 #sound[aria-pressed=true]{color:var(--mint)}
 #sound[aria-pressed=true] span{display:inline-block;transform-origin:bottom;animation:bars .36s alternate infinite}
 @keyframes bars{to{transform:scaleY(.48)}}
@@ -172,9 +165,7 @@ nav a[aria-current=page]:before{box-shadow:0 0 12px var(--mint)}
 .hero h1{font-size:min(9.7vw,15.7vh);line-height:1.03;letter-spacing:-.038em;margin:.12em 0 .22em -.03em}
 .hero h1 span{display:block;white-space:nowrap}
 .hero .role{font-size:min(1.8vw,3.1vh);line-height:1.3;letter-spacing:-.025em;text-wrap:balance}
-#choosePhoto:has(img:not([hidden])){border:none;box-shadow:0 0 20px #69ffe036}
 #portrait{width:clamp(78px,12vh,120px)}
-#resetPhoto{color:var(--mint);font-size:14px;padding:0}
 @media(max-width:760px),(max-aspect-ratio:4/5){
  .hero h1{font-size:min(14.1vw,9.3vh);margin:.22em 0 .15em;white-space:nowrap}
  .hero h1 span{display:inline;margin:0}
@@ -273,3 +264,22 @@ dialog::backdrop{background:#010805dc}
 .still #terminal{display:none}
 @media(max-width:1020px){nav{background:#061e17;box-shadow:0 0 25px #010b08;border:1px solid var(--line)}.personalPair,.cyberPair{grid-template-columns:1fr}}
 @media(max-width:580px){.current{padding:12px;gap:12px}.current p,.guard p{font-size:13px}.current small{font-size:10px}.current h3{font-size:18px}.atlas{flex-direction:column}.atlas .capture{width:100%}.capture img,.song img{height:155px}.world{background:radial-gradient(ellipse at 50% 64%,#064433,transparent 58%),#020b09}}
+#viewPhoto{display:grid;border-radius:50%;cursor:zoom-in;box-shadow:0 0 20px #69ffe036}
+#viewPhoto:hover{transform:scale(1.05)}
+#photo{width:min(92vw,82dvh,760px);padding:0;border:1px solid var(--mint)}
+#photo img{display:block;width:100%;height:auto}
+#photo button{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;border-radius:50%;background:#031a12eb;color:white;border:1px solid var(--line);line-height:1}
+#photo button:hover{color:var(--mint)}
+.siteRepo,.repoActions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.siteRepo{justify-content:space-between;border-top:1px solid var(--line);padding:18px 0}
+.siteRepo h3{font-size:21px}
+.repoActions{padding-top:14px}
+.repoActions a.link,.current .repoActions a.link{margin:0;font-size:13px}
+.copy .repoActions{margin-top:auto}
+.siteRepo .repoActions{padding-top:0}
+.clone{font:12px Plex;border:1px solid #63f9ba80;border-radius:6px;color:var(--mint);background:#061713;padding:7px 10px;min-width:135px;min-height:36px}
+.clone:before{content:'> ';color:var(--gold)}
+.clone:hover,.clone:focus-visible{background:#194235;color:white}
+#cloneFallback{width:min(94vw,570px);padding:20px}
+#cloneFallback textarea{width:100%;background:#02110c;border:1px solid var(--line);border-radius:8px;color:var(--mint);font:14px Plex;padding:10px;resize:none}
+@media(max-width:550px){.clone{min-height:42px}.report>div{min-width:0}.repoActions{gap:12px}}
