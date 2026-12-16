@@ -307,6 +307,7 @@ const fallback=$('#cloneFallback')
 $('#cloneFallback button').onclick=()=>fallback.close()
 all(':is(#projects,.practice) a[href^="https://github.com/vijayassrao/"]').forEach(link=>{
  const repo=link.pathname.split('/').pop()
+ if(repo.toLowerCase().replace(/\.git$/,'')==='vijayassrao.github.io')return
  const command='git clone '+link.href+'.git'
  const actions=document.createElement('div')
  actions.className='repoActions'
