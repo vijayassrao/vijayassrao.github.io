@@ -327,3 +327,10 @@ dialog::backdrop{background:#010805dc}
 .credentials .certificate-choice[aria-pressed="true"]{border-color:var(--mint);background:#70fff116;color:var(--mint)}
 .certificate-choice:focus-visible,.certificate-image:focus-visible,.certificate-controls button:focus-visible,.certificate-gallery:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
 @media(max-width:760px),(max-aspect-ratio:4/5){#certifications .inner{align-items:stretch}}
+
+.certificate-picker h3{margin:0 0 8px}
+.certificate-detail{display:block;margin:.35rem 0;color:#cee7de;font-size:12px;line-height:1.35}
+.certificate-status .certificate-image-note{text-transform:none;letter-spacing:normal;color:#cee7de}
+.certificate-gallery [hidden]{display:none}
+.certificate-gallery{touch-action:pan-y}
+.certificate-gallery:has(.certificate-media[hidden]) .certificate-controls{min-height:125px}

@@ -128,19 +128,31 @@ function showFile(key,group=docs){
  $('.paper').scrollTo(0,0);beep(460)
 }
 const certificateChoices=[...all('[data-certificate]')]
-const certificates=Object.fromEntries(certificateChoices.map(button=>[button.dataset.certificate,button.querySelector('strong').textContent]))
-const certificateKeys=Object.keys(certificates)
+const certificateEntries=Object.fromEntries(certificateChoices.map(button=>[button.dataset.certificate,{
+ title:button.querySelector('strong').textContent, detail:button.dataset.detail, hasImage:button.hasAttribute('data-image')
+}]))
+const certificateKeys=Object.keys(certificateEntries)
+const certificates=Object.fromEntries(certificateKeys.filter(key=>certificateEntries[key].hasImage).map(key=>[key,certificateEntries[key].title]))
 const certificateGallery=$('#certificate-gallery')
 const certificateImage=$('.certificate-image')
-let certificateIndex=0
+const certificateMedia=$('.certificate-media')
+let certificateIndex=certificateKeys.indexOf(certificateChoices.find(button=>button.getAttribute('aria-pressed')==='true').dataset.certificate)
 function selectCertificate(key){
  certificateIndex=certificateKeys.indexOf(key)
- const title=certificates[key],img=certificateImage.querySelector('img')
- img.src='assets/proof/'+key+'.png'
- img.alt=title+' certificate'
- certificateImage.setAttribute('aria-label','Enlarge '+title+' certificate')
+ const {title,detail,hasImage}=certificateEntries[key],img=certificateImage.querySelector('img')
+ certificateMedia.hidden=!hasImage
+ if(hasImage){
+  img.src='assets/proof/'+key+'.png'
+  img.alt=title+' certificate'
+  certificateImage.setAttribute('aria-label','Enlarge '+title+' certificate')
+ }else{
+  img.removeAttribute('src')
+  img.alt=''
+ }
  $('.certificate-status strong').textContent=title
- $('.certificate-status small').textContent=(certificateIndex+1)+' / '+certificateKeys.length
+ $('.certificate-detail').textContent=detail
+ $('.certificate-image-note').hidden=hasImage
+ $('.certificate-count').textContent=(certificateIndex+1)+' / '+certificateKeys.length
  certificateChoices.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.certificate===key)))
 }
 function stepCertificate(direction){
@@ -154,11 +166,11 @@ certificateChoices.forEach(button=>button.addEventListener('click',event=>{
 certificateImage.addEventListener('click',()=>showFile(certificateKeys[certificateIndex],certificates))
 let certificateTouch
 let ignoreCertificateClick=false
-certificateImage.addEventListener('touchstart',event=>{
+certificateGallery.addEventListener('touchstart',event=>{
  ignoreCertificateClick=false
  certificateTouch=event.touches.length===1?event.touches[0]:null
 },{passive:true})
-certificateImage.addEventListener('touchend',event=>{
+certificateGallery.addEventListener('touchend',event=>{
  if(!certificateTouch)return
  const touch=event.changedTouches[0]
  const dx=touch.clientX-certificateTouch.clientX,dy=touch.clientY-certificateTouch.clientY
@@ -167,7 +179,7 @@ certificateImage.addEventListener('touchend',event=>{
  ignoreCertificateClick=true
  stepCertificate(dx<0?1:-1)
 },{passive:true})
-certificateImage.addEventListener('touchcancel',()=>{certificateTouch=null})
+certificateGallery.addEventListener('touchcancel',()=>{certificateTouch=null})
 certificateImage.addEventListener('click',event=>{
  if(ignoreCertificateClick&&event.detail>0){
   ignoreCertificateClick=false
