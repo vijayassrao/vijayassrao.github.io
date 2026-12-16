@@ -334,3 +334,20 @@ dialog::backdrop{background:#010805dc}
 .certificate-gallery [hidden]{display:none}
 .certificate-gallery{touch-action:pan-y}
 .certificate-gallery:has(.certificate-media[hidden]) .certificate-controls{min-height:125px}
+
+/* Feature the industry credential without repeating its certificate details. */
+#certifications .inner{display:grid;grid-template-areas:"heading industry" "gallery courses";grid-template-columns:minmax(0,41%) minmax(0,54%);column-gap:5%;row-gap:16px}
+.certificate-pane{grid-area:heading}
+.certificate-industry{grid-area:industry;min-width:0}
+.certificate-gallery{grid-area:gallery;min-width:0}
+.certificate-picker{grid-area:courses;min-width:0}
+.certificate-industry h3{font-size:clamp(19px,2.2vw,27px);margin:0 0 8px}
+.certificate-feature{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;text-align:left;border:1px solid #53dca79e;border-radius:12px;background:linear-gradient(115deg,#0f3128,#081a16)}
+.certificate-feature[aria-pressed="true"]{border-color:var(--mint);box-shadow:inset 3px 0 var(--mint);color:var(--mint)}
+.certificate-feature img{flex:none;width:clamp(46px,6vw,64px);height:auto;border-radius:6px}
+.certificate-feature small{margin:0 0 4px}
+.certificate-feature strong{display:block;line-height:1.23;font-size:clamp(16px,2vw,23px)}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ #certifications .inner{grid-template-areas:"heading" "industry" "gallery" "courses";grid-template-columns:minmax(0,1fr);row-gap:14px}
+ .certificate-pane p{margin-bottom:0}
+}
