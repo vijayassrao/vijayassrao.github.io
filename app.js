@@ -162,16 +162,8 @@ render()
 
 // Keep local previews separate from the public image deployed with the site.
 const portrait=$('#portrait'),photo=$('#photo'),resetPhoto=$('#resetPhoto')
-let publishedPortrait=portrait.getAttribute('src')
+const publishedPortrait=portrait.getAttribute('src')
 let previewURL
-if(!publishedPortrait){
- const published=new Image()
- published.onload=()=>{
-  publishedPortrait=published.src
-  if(!previewURL){portrait.src=publishedPortrait;portrait.hidden=false}
- }
- published.src='assets/profile.jpg'
-}
 function photoStore(action,file){
  return new Promise((resolve,reject)=>{
   const request=indexedDB.open('portfolio-photos',1)
