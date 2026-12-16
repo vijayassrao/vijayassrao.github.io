@@ -36,13 +36,15 @@
   const random = (a, b) => a + Math.random() * (b - a);
   const pick = list => list[Math.floor(Math.random() * list.length)];
 
-  function obstacles(page,frame) {
+  function obstacles(page,frame,vertical=false) {
     const onstage = box => box.bottom > frame.top && box.top < frame.bottom &&
       box.right > frame.left && box.left < frame.right && box.width > 0 && box.height > 0;
     return [...page.querySelectorAll('h1,h2,h3,p,li,a,button,summary,small,.role,.label,.skills span,video,img,.machine')]
       .filter(el => onstage(el.getBoundingClientRect()) && getComputedStyle(el).visibility === 'visible')
       .flatMap(el => el.matches('a,button,summary,video,img,.machine,.skills span') ?
-        [el.getBoundingClientRect()] : textBoxes(el)).filter(onstage);
+        [el.getBoundingClientRect()].map(r => vertical && el.matches('.machine') ?
+          {left:r.left+r.width*.16,right:r.right-r.width*.16,top:r.top,bottom:r.bottom,width:r.width*.68,height:r.height} : r)
+        : textBoxes(el)).filter(onstage);
   }
 
   function routeThroughSpace(page, width, height) {
@@ -118,7 +120,8 @@
 
   function verticalLane(page,width,height) {
     const frame = main.getBoundingClientRect();
-    const boxes = obstacles(page,frame);
+    // The 3D viewport is transparent at the sides; leave its center and all text clear.
+    const boxes = obstacles(page,frame,true);
     const first = frame.top + height/2 + 7;
     const last = frame.bottom - height/2 - 7;
     const left = frame.left + width/2 + 4;
