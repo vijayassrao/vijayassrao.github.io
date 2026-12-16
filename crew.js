@@ -125,22 +125,23 @@
     const walkTime = n => Math.min(4300,Math.max(1150,n*16000/speed));
     const inTime = walkTime(enter.length-1), outTime = walkTime(leave.length-1);
     const showTime = random(2500,3350);
-    const duration = inTime+showTime+outTime;
-    const key = (point,opacity,time) => ({
-      transform:'translate3d('+(point.x-width/2)+'px,'+(point.y-height/2)+'px,0)',
-      opacity, offset:time/duration
+    const key = (point,opacity) => ({
+      transform:'translate3d('+(point.x-width/2)+'px,'+(point.y-height/2)+'px,0)', opacity
     });
-    trip = mascot.animate([
-      ...enter.map((p,i) => key(p,i===0 ? 0 : i===enter.length-1 ? .92 : .77,i*inTime/(enter.length-1))),
-      ...leave.map((p,i) => key(p,i===leave.length-1 ? 0 : i===0 ? .92 : .77,
-        inTime+showTime+i*outTime/(leave.length-1)))
-    ], {duration,fill:'both'});
-    cue = setTimeout(() => {
+    trip = mascot.animate(enter.map((p,i) => key(p,i===0 ? 0 : i===enter.length-1 ? .92 : .77)),
+      {duration:inTime, fill:'both'});
+    trip.onfinish = () => {
       if (!enabled()) return;
       mascot.classList.add('crew-acting');
-      cue = setTimeout(() => mascot?.classList.remove('crew-acting'),showTime);
-    },inTime);
-    trip.onfinish = () => schedule(random(500,1400));
+      cue = setTimeout(() => {
+        if (!enabled()) return;
+        mascot.classList.remove('crew-acting');
+        trip.cancel();
+        trip = mascot.animate(leave.map((p,i) => key(p,i===leave.length-1 ? 0 : i===0 ? .92 : .77)),
+          {duration:outTime,fill:'both'});
+        trip.onfinish = () => schedule(random(500,1400));
+      },showTime);
+    };
   }
 
   new MutationObserver(records => {
