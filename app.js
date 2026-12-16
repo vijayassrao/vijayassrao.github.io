@@ -205,13 +205,33 @@ $('main').ontouchend=e=>{
 render()
 
 const photo=$('#photo')
-$('#viewPhoto').onclick=()=>photo.showModal()
+// Use the Contact section as the single source for the profile links.
+for(const link of all('#contact .emails a,#contact .actions a')){
+ const copy=link.cloneNode(true)
+ copy.className=link.hasAttribute('download')?link.className:''
+ const group=link.hasAttribute('download')?'actions':link.href.startsWith('mailto:')?'emails':'socials'
+ let row=photo.querySelector('.'+group)
+ if(!row){
+  row=document.createElement('div')
+  row.className=group
+  $('.profileLinks').append(row)
+ }
+ row.append(copy)
+}
+$('.profileLinks').append($('#photo .actions'))
+function openProfile(){
+ menu(false)
+ photo.showModal()
+ photo.scrollTop=0
+ if(!window.still)photo.animate([{opacity:0,transform:'translate(-3%, -3%) scale(.92)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'})
+}
+$('#viewPhoto').onclick=openProfile
 $('#photo button').onclick=()=>photo.close()
 photo.onclick=e=>{if(e.target===photo)photo.close()}
 function syncPortrait(){
  if(location.hash==='#photo'){
   history.replaceState(null,'','#top')
-  photo.showModal()
+  openProfile()
  }
  else if(photo.open)photo.close()
 }
