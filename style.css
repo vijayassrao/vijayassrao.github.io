@@ -369,7 +369,6 @@ dialog::backdrop{background:#010805dc}
 /* The decorative cast walks its own route, then stops to play a silent scene. */
 #roaming-crew{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 body.still #roaming-crew{display:none}
-body:has(dialog[open],footer.open) #roaming-crew{visibility:hidden}
 .roamer{display:none;position:absolute;top:0;left:0;width:clamp(72px,7.6vw,113px);color:#7cf9df;text-align:center}
 .roamer.crew-active{display:block}
 .roamer--peek{color:#59f2c7}
