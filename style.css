@@ -351,3 +351,16 @@ dialog::backdrop{background:#010805dc}
  #certifications .inner{grid-template-areas:"heading" "industry" "gallery" "courses";grid-template-columns:minmax(0,1fr);row-gap:14px}
  .certificate-pane p{margin-bottom:0}
 }
+
+/* Keep the timeline compact until a reader asks for the role highlights. */
+.job:has(>.role-details){position:relative}
+.role-details{color:#cee7de;font-size:14px}
+.job:has(>.role-details) h3{padding-right:130px}
+.role-details summary{position:absolute;top:14px;right:0;color:var(--mint);width:fit-content;max-width:100%;padding:3px 7px;cursor:pointer;border:1px solid var(--line);border-radius:6px;font:12px/1.5 Plex,monospace}
+.role-details summary:hover,.role-details summary:focus-visible{background:#70fff11a;outline:1px solid var(--mint)}
+.role-details-context{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.role-details ul{margin:8px 0 2px;padding-left:18px;display:grid;gap:6px;line-height:1.55}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ .job:has(>.role-details) h3{padding-right:0}
+ .role-details summary{top:38px;padding:3px 7px}
+}
