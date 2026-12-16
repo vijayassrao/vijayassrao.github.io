@@ -11,6 +11,8 @@
   let timer, auditFrame, previousStop, round = [], lastCast = [];
   const rotationKey = 'portfolio.crew.rotation.v1';
   const HORIZONTAL = [8,0,9,10,3,11,1,4,2,5];
+  const MAX_ROAMERS = 2; // The original Scout is separate.
+  const PACE = 1.18;
 
   function enabled() {
     return !reduce.matches && !document.body.classList.contains('still');
@@ -47,8 +49,6 @@
   }
 
   function remove(state) {
-    clearTimeout(state.cue);
-    clearTimeout(state.handoff);
     state.trip?.cancel();
     state.fade?.cancel();
     state.actor.classList.remove('crew-active','crew-acting','crew-compact');
@@ -80,7 +80,6 @@
 
   const random = (a, b) => a + Math.random() * (b - a);
   const pick = list => list[Math.floor(Math.random() * list.length)];
-  const cooldown = () => random(1500,3400);
 
   function remember(page, entry, exit) {
     const prior = recent.get(page) || [];
@@ -151,36 +150,47 @@
       const other = starts.filter(i => Math.hypot(cells[i].x-previousStop.x,cells[i].y-previousStop.y) > 75);
       if (other.length) starts = other;
     }
-    const stop = pick(starts);
-    const parent = new Map([[stop,-1]]), distance = new Map([[stop,0]]), search = [stop];
-    // Randomize which equally short path gets picked.
-    const flip = Math.random() < .5;
-    for (let n = 0; n < search.length; n++) {
-      const i = search[n], links = neighbours(i);
-      if (flip) links.reverse();
-      for (const j of links) {
-        if (parent.has(j)) continue;
-        parent.set(j,i);
-        distance.set(j,distance.get(i)+1);
-        search.push(j);
+    for (const stop of shuffle(starts).slice(0,18)) {
+      const spot = cells[stop];
+      const parent = new Map([[stop,-1]]), search = [stop];
+      const flip = Math.random() < .5;
+      for (let n = 0; n < search.length; n++) {
+        const i = search[n], links = neighbours(i);
+        if (flip) links.reverse();
+        for (const j of links) {
+          if (parent.has(j)) continue;
+          parent.set(j,i);
+          search.push(j);
+        }
+      }
+      const path = i => {
+        const points = [];
+        while (i >= 0) { points.push(cells[i]); i = parent.get(i); }
+        return points;
+      };
+      for (const axis of shuffle(['x','y'])) {
+        const sides = [-1,1].map(sign => {
+          const options = search.filter(i => sign*(cells[i][axis]-spot[axis]) >= step*2);
+          if (!options.length) return [];
+          const reach = Math.max(...options.map(i => sign*(cells[i][axis]-spot[axis])));
+          return options.filter(i => sign*(cells[i][axis]-spot[axis]) >= reach*.64);
+        });
+        if (!sides.every(list => list.length)) continue;
+        const first = Math.random() < .5 ? 0 : 1;
+        const starts = awayFromRecent(sides[first],page,i => cells[i],frame.width < 550 ? 53 : 100);
+        for (const start of shuffle(starts).slice(0,8)) {
+          const enter = path(start);
+          // Opposite sides of the stop and no shared segment to retrace.
+          const exits = sides[1-first].filter(i => path(i).at(-2) !== enter.at(-2));
+          if (!exits.length) continue;
+          const leave = path(pick(exits)).reverse();
+          previousStop = {page,x:spot.x,y:spot.y};
+          remember(page,enter[0],leave.at(-1));
+          return {enter,leave};
+        }
       }
     }
-    const furthest = Math.max(...distance.values());
-    const far = search.filter(i => distance.get(i) >= Math.max(3,Math.ceil(furthest*.44)));
-    if (far.length < 2) return null;
-    const start = pick(awayFromRecent(far,page,i => cells[i],frame.width < 550 ? 53 : 100));
-    const path = i => {
-      const points = [];
-      while (i >= 0) { points.push(cells[i]); i = parent.get(i); }
-      return points;
-    };
-    const enter = path(start);
-    // Prefer leaving by a different side of the stopping point, when possible.
-    const exits = far.filter(i => i !== start && path(i).at(-2) !== enter.at(-2));
-    const leave = path(pick(exits.length ? exits : far.filter(i => i !== start))).reverse();
-    previousStop = {page,x:cells[stop].x,y:cells[stop].y};
-    remember(page,enter[0],leave.at(-1));
-    return {enter:enter.reverse(),leave};
+    return null;
   }
 
   function verticalLane(page,width,height,rope,extra,minSpan=128) {
@@ -220,43 +230,27 @@
     for (const s of running.values()) {
       if (s === except || s.retiring) continue;
       if (s.stop) list.push(s.stop);
-      if (!s.holding && s.corridor) list.push(s.corridor);
-      if (!s.holding && s.rail) list.push(s.rail.getBoundingClientRect());
+      if (s.corridor) list.push(s.corridor);
+      if (s.rail) list.push(s.rail.getBoundingClientRect());
       list.push(s.actor.getBoundingClientRect());
     }
     return list;
   }
 
   function finish(state) {
-    if (!running.has(state.kind)) return;
-    state.holding = true;
-    state.ending = true;
-    state.stop = null;
-    queue(50);
+    if (running.get(state.kind) !== state) return;
+    remove(state);
+    queue(random(80,180));
   }
 
-  function releaseHeld() {
-    if ([...running.values()].some(s => s.releasing)) return;
-    const ready = [...running.values()].filter(s => !s.retiring &&
-      Number(getComputedStyle(s.actor).opacity) >= .48);
-    const state = ready.find(s => s.holding);
-    // Keep two painted characters through each handoff, not just two active timers.
-    if (!state || ready.length < 3) return;
-    state.releasing = true;
-    state.fade = state.actor.animate([{opacity:getComputedStyle(state.actor).opacity},{opacity:0}],
-      {duration:260,fill:'both'});
-    state.fade.onfinish = () => {
-      remove(state);
-      nextCheck();
-    };
-  }
-
-  function prepareHandoff(state, duration) {
-    clearTimeout(state.handoff);
-    state.handoff = setTimeout(() => {
-      state.ending = true;
-      queue(random(40,150));
-    }, Math.max(180,duration-random(650,970)));
+  function performOnce(state, depart) {
+    state.actor.classList.add('crew-acting');
+    const scene = state.actor.querySelector('.roamer-scene');
+    const motions = scene?.getAnimations({subtree:true}).filter(a =>
+      Number.isFinite(a.effect.getComputedTiming().endTime)) || [];
+    Promise.allSettled(motions.map(a => a.finished)).then(() => {
+      if (running.get(state.kind) === state && !state.retiring) depart();
+    });
   }
 
   function vertical(state, width, height, extra) {
@@ -281,13 +275,12 @@
     const key = (y,opacity,offset) => ({
       transform:'translate3d('+x+'px,'+(y-height/2)+'px,0)',opacity,offset
     });
-    const duration = rope ? 4700 : 5400;
+    const duration = (rope ? 4700 : 5400)*PACE;
     state.trip = state.actor.animate([
       key(from,.58,0),key(from+(hold-from)*.22,1,.1),
-      key(hold,1,.45),key(hold,1,.57),
-      key(to-(to-hold)*.18,1,.88),key(to,.9,1)
+      key(hold,1,.50),key(to-(to-hold)*.18,1,.84),key(to,0,1)
     ], {duration,fill:'both'});
-    prepareHandoff(state,duration);
+    state.rail.animate([{opacity:1,offset:0},{opacity:1,offset:.84},{opacity:0,offset:1}],{duration,fill:'both'});
     state.trip.onfinish = () => finish(state);
     return true;
   }
@@ -299,9 +292,8 @@
     const spot = enter.at(-1);
     state.stop = {left:spot.x-width/2,right:spot.x+width/2,top:spot.y-height/2,bottom:spot.y+height/2};
     const speed = random(100,140);
-    const walkTime = n => Math.min(3900,Math.max(1250,n*16000/speed));
+    const walkTime = n => PACE * Math.min(4300,Math.max(1250,n*16000/speed));
     const inTime = walkTime(enter.length-1), outTime = walkTime(leave.length-1);
-    const showTime = random(2500,3350);
     const actor = state.actor;
     const key = (point,opacity) => ({
       transform:'translate3d('+(point.x-width/2)+'px,'+(point.y-height/2)+'px,0)',opacity
@@ -309,25 +301,23 @@
     state.trip = actor.animate(enter.map((p,i) => key(p,i===0 ? .58 : i===enter.length-1 ? 1 : .94)),
       {duration:inTime,fill:'both'});
     const depart = () => {
-      if (state.retiring || !running.has(state.kind)) return;
+      if (state.retiring || running.get(state.kind) !== state) return;
       actor.classList.remove('crew-acting');
       state.stop = null;
       state.trip.cancel();
-      state.trip = actor.animate(leave.map((p,i) => key(p,i===leave.length-1 ? .9 : i===0 ? 1 : .94)),
+      state.trip = actor.animate(leave.map((p,i) => key(p,i===leave.length-1 ? 0 : i===0 ? 1 : .94)),
         {duration:outTime,fill:'both'});
-      prepareHandoff(state,outTime);
       state.trip.onfinish = () => finish(state);
     };
     state.trip.onfinish = () => {
-      if (state.retiring || !running.has(state.kind)) return;
+      if (state.retiring || running.get(state.kind) !== state) return;
       const b = actor.getBoundingClientRect();
       const frame = main.getBoundingClientRect();
       const blocked = b.left < frame.left || b.right > frame.right ||
         b.top < frame.top || b.bottom > frame.bottom ||
         [...obstacles(page,frame),...castBoxes(state)].some(r => intersections(b,r,3));
       if (blocked) return depart();
-      actor.classList.add('crew-acting');
-      state.cue = setTimeout(depart,showTime);
+      performOnce(state,depart);
     };
     return true;
   }
@@ -344,22 +334,19 @@
     if (!lane) return false;
     const x = lane.x-width/2, from = down ? lane.top : lane.bottom, to = down ? lane.bottom : lane.top;
     const stop = from+(to-from)*random(.34,.66);
-    const key = (y,opacity) => ({transform:'translate3d('+x+'px,'+(y-height/2)+'px,0)',opacity});
-    const inTime = random(1150,1900), outTime = random(1400,2100), showTime = random(2500,3150);
+    const key = (y,opacity,offset) => ({transform:'translate3d('+x+'px,'+(y-height/2)+'px,0)',opacity,offset});
+    const inTime = random(1150,1900)*PACE, outTime = random(1400,2100)*PACE;
     state.corridor = {left:x,right:x+width,top:lane.top-height/2,bottom:lane.bottom+height/2};
     remember(page,{x:lane.x,y:from},{x:lane.x,y:to});
     state.trip = actor.animate([key(from,.6),key(stop,.97)],{duration:inTime,fill:'both'});
     state.trip.onfinish = () => {
-      if (!running.has(state.kind) || state.retiring) return;
-      actor.classList.add('crew-acting');
-      state.cue = setTimeout(() => {
-        if (!running.has(state.kind) || state.retiring) return;
+      if (running.get(state.kind) !== state || state.retiring) return;
+      performOnce(state,() => {
         actor.classList.remove('crew-acting');
         state.trip.cancel();
-        state.trip = actor.animate([key(stop,.97),key(to,.9)],{duration:outTime,fill:'both'});
-        prepareHandoff(state,outTime);
+        state.trip = actor.animate([key(stop,.97,0),key(stop+(to-stop)*.78,.97,.78),key(to,0,1)],{duration:outTime,fill:'both'});
         state.trip.onfinish = () => finish(state);
-      },showTime);
+      });
     };
     return true;
   }
@@ -386,28 +373,20 @@
   function pump() {
     timer = null;
     if (!enabled() || !page) return;
-    releaseHeld();
-    const frame = main.getBoundingClientRect();
-    const target = frame.width >= 1050 && frame.height >= 530 ? 3 : 2;
-    // Leave one visible slot for the original Scout canvas.
-    const cap = 3;
-    const steady = [...running.values()].filter(s => !s.ending && !s.retiring).length;
-    if (steady < target && running.size < cap) {
+    if (running.size < MAX_ROAMERS) {
       if (!round.length) round = newRound();
       let pickIndex = -1;
       for (let i = 0; i < round.length; i++) {
-        if (start(round[i])) {pickIndex = i;break;}
+        if (!lastCast.includes(round[i]) && start(round[i])) {pickIndex = i;break;}
       }
       if (pickIndex >= 0) {
         round.splice(pickIndex,1);
         saveRotation();
-        queue(steady < target-1 ? random(55,140) : random(240,480));
+        if (running.size < MAX_ROAMERS) queue(random(155,350));
       } else {
         // Keep the unplayed cast in the queue; a narrow scene should not cause repeats.
         queue(random(230,440));
       }
-    } else {
-      nextCheck();
     }
   }
 
@@ -420,7 +399,7 @@
       const regular = obstacles(page,frame);
       const props = obstacles(page,frame,true);
       for (const state of running.values()) {
-        if (state.retiring || state.releasing) continue;
+        if (state.retiring) continue;
         const b = state.actor.getBoundingClientRect();
         const occupied = state.rail ? state.rail.getBoundingClientRect() :
           state.actor.classList.contains('crew-acting') ? b : {
@@ -429,9 +408,7 @@
           };
         if (intersections(frame,b) &&
            !(state.corridor ? props : regular).some(r => intersections(occupied,r,3))) continue;
-        state.retiring = state.ending = true;
-        clearTimeout(state.cue);
-        clearTimeout(state.handoff);
+        state.retiring = true;
         state.trip.onfinish = null;
         state.trip.pause();
         state.fade = state.actor.animate([{opacity:getComputedStyle(state.actor).opacity},{opacity:0}],

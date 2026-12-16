@@ -493,3 +493,10 @@ body.inside .crew-rail{--rail-ink:#072b23;--rail-edge:#74e9c5;--rail-glow:#3ee5b
  .roamer .roamer-walker{transform-box:view-box;transform-origin:50% 48%;transform:scale(1.19)}
  .roamer.crew-compact .roamer-walker{transform:scale(1.26)}
 }
+
+/* Each stationary scene runs once, from its first frame. */
+.roamer:not(.crew-acting) .roamer-scene *{animation-name:none}
+.roamer.crew-acting .roamer-scene *{animation-iteration-count:1;animation-fill-mode:both}
+.roamer-stride{animation-duration:.87s}
+.roamer-foot{animation-duration:.435s}
+.roamer-foot--second{animation-delay:-.435s}
