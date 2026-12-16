@@ -43,7 +43,11 @@
 
     const landmarks = [...page.querySelectorAll('.role b, h2 b, h1 span, h2, h3')].filter(el =>
       onstage(el.getBoundingClientRect()) && getComputedStyle(el).visibility === 'visible');
-    const target = landmarks[0];
+    // Prefer titles and short labels, but take turns between visible landmarks.
+    const accents = landmarks.filter(el => el.matches('.role b, h2 b, h1 span'));
+    const labels = Array.from(new Set([...accents, ...landmarks.filter(el =>
+      !el.matches('h2:has(b), h1:has(span)'))])).slice(0, 4);
+    const target = labels.length ? labels[turn % labels.length] : null;
     const box = target?.getBoundingClientRect();
     const tx = box ? box.left + box.width / 2 : frame.width / 2;
     const ty = box ? box.top + box.height / 2 : (top + bottom) / 2;
