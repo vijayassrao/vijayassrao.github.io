@@ -370,17 +370,18 @@ dialog::backdrop{background:#010805dc}
 #roaming-crew{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 body.still #roaming-crew{display:none}
 body:has(dialog[open],footer.open) #roaming-crew{visibility:hidden}
-.roamer{--loop:28s;--offset:0s;--entry:-110%;--exit:106vw;--spot:32vw;--lift:0px;
- position:absolute;left:0;bottom:calc(var(--nav) + var(--lift) - 15px);width:clamp(72px,7.6vw,113px);color:#7cf9df;
- animation:roamer-route var(--loop) linear var(--offset) infinite both;text-align:center}
-.roamer--peek{--spot:29vw;--offset:-7.8s;--lift:4px}
-.roamer--break{--entry:107vw;--exit:-110%;--spot:calc(91vw - 100%);--offset:-0.5s;--lift:13px;color:#ffd091}
-.roamer--copy{--spot:53vw;--offset:-17s;--lift:0px;color:#a0ffa6}
+.roamer{display:none;position:absolute;top:0;left:0;width:clamp(72px,7.6vw,113px);color:#7cf9df;text-align:center}
+.roamer.crew-active{display:block}
+.roamer--break{color:#ffd091}
+.roamer--copy{color:#a0ffa6}
+.roamer--encrypt{color:#d5b3ff}
+.roamer--firewall{color:#ffad8b}
+.roamer--detect{color:#98edff}
 .roamer svg{display:block;width:100%;height:auto;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #06130f)}
 .roamer-floor{opacity:.24}
-.roamer-scene,.roamer-walker,.roamer-label{animation-duration:var(--loop);animation-delay:var(--offset);animation-iteration-count:infinite;animation-fill-mode:both}
-.roamer-scene,.roamer-label{animation-name:roamer-scene}
-.roamer-walker{animation-name:roamer-walker}
+.roamer .roamer-scene,.roamer .roamer-label,.roamer .roamer-floor{opacity:0}
+.roamer.crew-acting .roamer-scene,.roamer.crew-acting .roamer-label,.roamer.crew-acting .roamer-floor{opacity:1}
+.roamer.crew-acting .roamer-walker{opacity:0}
 .roamer-label{display:inline-block;max-width:100%;margin-top:2px;padding:2px 4px;border-radius:4px;background:#041a13e8;color:inherit;font:600 clamp(8px,.9vw,11px)/1.2 Inter,sans-serif}
 .roamer-scene *, .roamer-walker *{transform-box:fill-box;transform-origin:center}
 .roamer-stride{animation:roamer-bob .74s ease-in-out infinite}
@@ -395,16 +396,6 @@ body:has(dialog[open],footer.open) #roaming-crew{visibility:hidden}
 .roamer-sparks{animation:roamer-sparks 3.2s ease-in-out infinite}
 .roamer-duplicate{animation:roamer-copy 3.4s ease-in-out infinite}
 .roamer-copy-glint{animation:roamer-glint 3.4s ease-in-out infinite}
-@keyframes roamer-route{
- 0%{transform:translateX(var(--entry));opacity:0}
- 5%{opacity:.82}
- 25%{transform:translateX(var(--spot));opacity:.9}
- 56%{transform:translateX(var(--spot));opacity:.9}
- 81%{transform:translateX(var(--exit));opacity:.82}
- 86%,100%{transform:translateX(var(--exit));opacity:0}
-}
-@keyframes roamer-walker{0%,24%,60%,100%{opacity:1}28%,56%{opacity:0}}
-@keyframes roamer-scene{0%,24%,60%,100%{opacity:0}28%,56%{opacity:1}}
 @keyframes roamer-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @keyframes roamer-step{from{transform:translateX(-2px)}to{transform:translate(2px,-1.5px)}}
 @keyframes roamer-lean{0%,100%{transform:none}42%,62%{transform:translate(10px,-5px) rotate(12deg)}}
@@ -414,10 +405,14 @@ body:has(dialog[open],footer.open) #roaming-crew{visibility:hidden}
 @keyframes roamer-sparks{0%,34%,62%,100%{opacity:0;transform:scale(.7)}46%{opacity:1;transform:scale(1.16)}}
 @keyframes roamer-copy{0%,24%,100%{opacity:0;transform:none}38%{opacity:1;transform:translate(2px,-4px)}61%,79%{opacity:1;transform:translate(13px,4px)}}
 @keyframes roamer-glint{0%,52%,88%,100%{opacity:0}65%,76%{opacity:1}}
-@media(max-width:760px){
- .roamer{width:68px;bottom:calc(var(--nav) + var(--lift) - 10px)}
- .roamer--peek{--spot:17vw;--lift:4px}
- .roamer--break{--spot:calc(92vw - 100%);--lift:10px}
- .roamer--copy{--spot:47vw;--lift:0px}
-}
+@media(max-width:760px){.roamer{width:68px}}
+.crew-lock{animation:crew-seal 2.4s ease-in-out infinite}
+.crew-packet{animation:crew-bounce 2.2s ease-in-out infinite}
+.crew-rebound{animation:crew-flash 2.2s ease-in-out infinite}
+.crew-radar{transform-box:view-box!important;transform-origin:67px 30px!important;animation:crew-scan 2.8s linear infinite}
+.crew-blip{animation:crew-flash 2.8s ease-in-out infinite}
+@keyframes crew-seal{0%,12%{transform:translateY(-8px);opacity:.35}40%,85%{transform:none;opacity:1}100%{opacity:.35}}
+@keyframes crew-bounce{0%,100%{transform:translateX(7px);opacity:.35}43%{transform:translateX(-9px);opacity:1}62%{transform:translateX(2px) rotate(20deg)}85%{opacity:.6}}
+@keyframes crew-flash{0%,28%,67%,100%{opacity:0}46%,58%{opacity:1}}
+@keyframes crew-scan{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#roaming-crew{display:none}}
