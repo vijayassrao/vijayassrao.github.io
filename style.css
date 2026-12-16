@@ -452,19 +452,36 @@ body.inside .crew-rail{--rail-ink:#072b23;--rail-edge:#74e9c5;--rail-glow:#3ee5b
 .roamer--forensic{color:#ca8eff}
 .crew-chuckle{animation:crew-chuckle 2.5s ease-in-out infinite}
 .crew-screen-lines,.crew-laugh-marks{animation:crew-flash 1.25s ease-out infinite}
-.crew-knight{animation:crew-brace 2.5s ease-in-out infinite}
-.crew-shield-spark{animation:crew-flash 2.5s ease-out infinite}
-.crew-helper{animation:crew-help 2.6s ease-in-out infinite}
-.crew-server{animation:crew-restore 2.6s ease-in-out infinite}
-.crew-recovery-light{animation:crew-recovered 2.6s linear infinite}
-.crew-inspector{animation:crew-inspect 2.7s ease-in-out infinite}
-.crew-eraser{animation:crew-sweep 2.7s ease-in-out infinite}
-.crew-fading-print{animation:crew-print-fade 2.7s linear infinite}
 @keyframes crew-chuckle{0%,38%,100%{transform:none}48%,66%{transform:translateY(-3px) rotate(-6deg)}56%,74%{transform:translateY(-.5px) rotate(3deg)}}
-@keyframes crew-brace{0%,28%,100%{transform:none}45%,72%{transform:translateX(6px) rotate(-7deg)}}
-@keyframes crew-help{0%,100%{transform:none}34%,62%{transform:translate(6px,1px) rotate(7deg)}}
-@keyframes crew-restore{0%,30%,100%{transform:translateY(4px) rotate(16deg)}53%,89%{transform:none}}
-@keyframes crew-recovered{0%,41%,100%{opacity:0}54%,90%{opacity:1}}
-@keyframes crew-inspect{0%,100%{transform:none}38%,64%{transform:translate(7px,3px) rotate(8deg)}}
-@keyframes crew-sweep{0%,100%{transform:none}35%{transform:translate(-6px,2px) rotate(-9deg)}61%,86%{transform:translate(8px,-1px) rotate(7deg)}}
-@keyframes crew-print-fade{0%,39%,100%{opacity:1}60%,90%{opacity:0}}
+
+/* The same striped-mask burglar appears in four distinct cartoon scenes. */
+.roamer.crew-acting .crew-alias{animation:crew-alias 2.5s ease-in-out both}
+.roamer.crew-acting .crew-reveal-spark{animation:crew-reveal 2.5s ease-out both}
+.roamer.crew-acting .crew-story-knight{animation:crew-block 2.5s ease-in-out both}
+.roamer.crew-acting .crew-story-attacker{animation:crew-lunge 2.5s ease-in-out both}
+.roamer.crew-acting .crew-pixel-bolt{animation:crew-bolt 2.5s linear both}
+.roamer.crew-acting .crew-shield-hit{animation:crew-hit 2.5s linear both}
+.roamer.crew-acting .crew-story-saboteur{animation:crew-bump 2.5s ease-in-out both}
+.roamer.crew-acting .crew-story-server{animation:crew-server-tip 2.5s ease-in-out both}
+.roamer.crew-acting .crew-story-helper{animation:crew-rescue 2.5s ease-in-out both}
+.roamer.crew-acting .crew-story-status{animation:crew-status 2.5s linear both}
+.roamer.crew-acting .crew-server-zap{animation:crew-zap 2.5s ease-out both}
+.roamer.crew-acting .crew-story-inspector{animation:crew-search 2.5s ease-in-out both}
+.roamer.crew-acting .crew-story-eraser{animation:crew-trail-sweep 2.5s ease-in-out both}
+.roamer.crew-acting .crew-story-print-first{animation:crew-first-print 2.5s linear both}
+.roamer.crew-acting .crew-story-print-last{animation:crew-last-print 2.5s linear both}
+@keyframes crew-alias{0%,44%{opacity:1;transform:none}64%,100%{opacity:0;transform:translate(5px,-10px) rotate(14deg)}}
+@keyframes crew-reveal{0%,44%,76%,100%{opacity:0}56%,63%{opacity:1}}
+@keyframes crew-block{0%,17%,100%{transform:none}35%,62%{transform:translateX(4px) rotate(-7deg)}}
+@keyframes crew-lunge{0%,17%{transform:translateX(4px)}33%,52%{transform:translateX(-5px)}78%,100%{transform:translateX(3px)}}
+@keyframes crew-bolt{0%,26%,48%,100%{opacity:0}29%{opacity:1;transform:none}43%{opacity:1;transform:translateX(-13px)}}
+@keyframes crew-hit{0%,40%,64%,100%{opacity:0}47%,53%{opacity:1}}
+@keyframes crew-bump{0%{transform:translateX(10px)}24%,36%{transform:translateX(-8px)}60%,100%{transform:translateX(35px)}}
+@keyframes crew-server-tip{0%,25%,85%,100%{transform:none}38%,62%{transform:translate(5px,4px) rotate(17deg)}}
+@keyframes crew-rescue{0%,39%{transform:translateX(-4px)}58%,82%{transform:translate(8px,2px) rotate(7deg)}100%{transform:none}}
+@keyframes crew-status{0%,26%,84%,100%{opacity:1}36%,74%{opacity:0}}
+@keyframes crew-zap{0%,24%,51%,100%{opacity:0}34%,41%{opacity:1}}
+@keyframes crew-search{0%,100%{transform:none}40%,72%{transform:translate(7px,2px) rotate(8deg)}}
+@keyframes crew-trail-sweep{0%{transform:none}29%{transform:translate(-6px,1px) rotate(-12deg)}52%{transform:translate(5px,-2px) rotate(10deg)}90%,100%{transform:translateX(38px)}}
+@keyframes crew-first-print{0%,30%{opacity:1}47%,100%{opacity:0}}
+@keyframes crew-last-print{0%,49%{opacity:1}65%,100%{opacity:0}}
