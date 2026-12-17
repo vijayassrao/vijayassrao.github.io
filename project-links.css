@@ -1,8 +1,14 @@
-.projectTry{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:12px 0 0}
-.projectLaunch{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 12px;border-radius:8px;background:#adffca;color:#042319;font-weight:750;font-size:13px;line-height:1.25;text-decoration:none}
-.projectLaunch:hover,.song:hover .projectLaunch{background:#d8ffe2;color:#042319}
-.projectDownload{color:#bdffdb;font-size:13px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
-.projectTry a:focus-visible,.song:focus-visible{outline:2px solid #d8ffe2;outline-offset:3px}
-.song .projectLaunch{margin-top:12px}
-#projects .guard .projectTry{flex:0 1 auto}
-@media(max-width:550px){.projectLaunch{min-height:44px}.projectDownload{padding:5px 0}}
+.projectLinks{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px;margin-top:12px}
+.projectLinks.repoActions{padding-top:0;align-items:flex-start}
+.projectLinks>a.link,.current .projectLinks>a.link,.projectLinks>.clone{min-height:40px;display:inline-flex;align-items:center;margin:0}
+.projectTool{min-width:0;max-width:100%}
+.projectTool>summary{display:flex;align-items:center;justify-content:space-between;gap:9px;cursor:pointer;list-style:none;min-height:40px;padding:6px 11px;border-radius:8px;background:#adffca;color:#042319;font-weight:750;font-size:13px;line-height:1.25}
+.projectTool>summary::-webkit-details-marker{display:none}
+.projectTool>summary::after{content:"";width:6px;height:6px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:0 2px 3px}
+.projectTool[open]>summary::after{transform:rotate(225deg);margin:4px 2px 0}
+.projectTool>summary:hover{background:#d8ffe2}
+.projectMenu{display:grid;min-width:0;gap:2px;padding:4px;margin-top:5px;border-radius:8px;border:1px solid var(--line,#376858);background:#081d18}
+.projectOption{display:flex;align-items:center;padding:7px 8px;min-height:37px;color:#c5ffda;font-size:13px;font-weight:650;text-decoration:none;border-radius:5px;line-height:1.3}
+.projectOption:hover{background:#153d30;color:#ecfff3}
+.projectLinks :is(summary,a,button):focus-visible{outline:2px solid #d8ffe2;outline-offset:2px}
+@media(max-width:550px){.projectLinks.repoActions{gap:7px 10px}.projectLinks :is(summary,.projectOption,.clone),.projectLinks>a.link{min-height:44px}}

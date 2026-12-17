@@ -312,8 +312,9 @@ all(':is(#projects,.practice) a[href^="https://github.com/vijayassrao/"]').forEa
  const repo=match[1].replace(/\.git$/i,'')
  if(!repo||repo.toLowerCase()==='vijayassrao.github.io')return
  const command='git clone https://github.com/vijayassrao/'+repo+'.git'
- const actions=document.createElement('div')
- actions.className='repoActions'
+ const toolsRow=link.parentElement.closest('.projectLinks')
+ const actions=toolsRow||document.createElement('div')
+ actions.classList.add('repoActions')
  const copy=document.createElement('button')
  copy.type='button'
  copy.className='clone'
@@ -324,8 +325,11 @@ all(':is(#projects,.practice) a[href^="https://github.com/vijayassrao/"]').forEa
   copy.setAttribute('aria-label','Copy git clone command for the latest '+repo+' code')
  }
  reset()
- link.before(actions)
- actions.append(link,copy)
+ if(toolsRow)actions.append(copy)
+ else{
+  link.before(actions)
+  actions.append(link,copy)
+ }
  let timer
  copy.onclick=async()=>{
   clearTimeout(timer)
