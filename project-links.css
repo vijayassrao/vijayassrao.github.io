@@ -1,0 +1,8 @@
+.projectTry{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:12px 0 0}
+.projectLaunch{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 12px;border-radius:8px;background:#adffca;color:#042319;font-weight:750;font-size:13px;line-height:1.25;text-decoration:none}
+.projectLaunch:hover,.song:hover .projectLaunch{background:#d8ffe2;color:#042319}
+.projectDownload{color:#bdffdb;font-size:13px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.projectTry a:focus-visible,.song:focus-visible{outline:2px solid #d8ffe2;outline-offset:3px}
+.song .projectLaunch{margin-top:12px}
+#projects .guard .projectTry{flex:0 1 auto}
+@media(max-width:550px){.projectLaunch{min-height:44px}.projectDownload{padding:5px 0}}

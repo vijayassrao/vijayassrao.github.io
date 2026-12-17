@@ -1,0 +1,1751 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="UTF-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>WireAtlas · Connection review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f5f8;
+      color: #172738;
+      font:
+        14px Arial,
+        sans-serif;
+    }
+    header,
+    .bar,
+    footer,
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      background: #102438;
+      color: white;
+      padding: 16px 3%;
+    }
+    strong {
+      font-size: 21px;
+      letter-spacing: -0.8px;
+    }
+    small {
+      color: #627385;
+      font-size: 12px;
+    }
+    header small {
+      color: #96e7cf;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      background: white;
+      border: 1px solid #ced7df;
+      border-radius: 7px;
+      padding: 9px 12px;
+      color: inherit;
+      max-width: 100%;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #008578;
+      color: #007266;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .primary {
+      background: #087968;
+      color: white;
+      border-color: transparent;
+    }
+    .primary:hover {
+      background: #095e54;
+      color: white;
+    }
+    header button {
+      color: #123;
+    }
+    main {
+      margin: 22px 3%;
+    }
+    h1 {
+      font-size: 21px;
+      overflow-wrap: anywhere;
+      margin: 0;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 0;
+    }
+    aside,
+    section,
+    dialog {
+      background: white;
+      border: 1px solid #d6dee5;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .push {
+      margin-left: auto;
+    }
+    .bar {
+      padding: 15px;
+      border-bottom: 1px solid #dce3eb;
+    }
+    .tools {
+      margin: 0 0 18px;
+    }
+    .panels {
+      display: grid;
+      grid-template-columns: minmax(420px, 37%) 1fr;
+      gap: 16px;
+    }
+    #list,
+    #view {
+      height: clamp(410px, 62vh, 1000px);
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font: 13px monospace;
+    }
+    td,
+    th {
+      padding: 15px 9px;
+      border-bottom: 1px solid #e4e9ef;
+      overflow-wrap: anywhere;
+    }
+    th {
+      background: #f6f8fa;
+      color: #566779;
+      position: sticky;
+      top: 0;
+      font: 600 12px Arial;
+    }
+    tbody tr {
+      cursor: pointer;
+    }
+    tbody tr:hover {
+      background: #f6fafb;
+    }
+    .active {
+      box-shadow: inset 4px 0 #008d7a;
+      background: #def5ef;
+      color: #066a5e;
+    }
+    td:first-child {
+      font-weight: bold;
+      padding-left: 15px;
+    }
+    #view {
+      background: #e1e7ed;
+      position: relative;
+      touch-action: none;
+      cursor: grab;
+      overflow: hidden;
+    }
+    #sheet {
+      position: absolute;
+      background: white;
+      box-shadow: 0 4px 15px #20304423;
+      user-select: none;
+    }
+    svg {
+      display: block;
+    }
+    footer {
+      padding: 13px 16px;
+      min-height: 60px;
+      border-top: 1px solid #dee5ec;
+    }
+    #info {
+      font: 600 13px monospace;
+      overflow-wrap: anywhere;
+    }
+    #message {
+      color: #805310;
+      margin: 14px 0;
+      line-height: 1.5;
+    }
+    dialog {
+      padding: 24px;
+      width: 340px;
+    }
+    dialog::backdrop {
+      background: #12203377;
+    }
+    dialog input {
+      width: 100%;
+      margin: 6px 0 16px;
+    }
+    label {
+      display: block;
+    }
+    #search {
+      width: 145px;
+    }
+    #count {
+      background: #e1f3ee;
+      border-radius: 20px;
+      padding: 4px 8px;
+      color: #006d60;
+    }
+    #mode {
+      margin-left: auto;
+    }
+    #drawHint {
+      background: #fff1c9;
+      padding: 12px;
+    }
+    #zoom {
+      min-width: 42px;
+      text-align: center;
+    }
+    @media (max-width: 1050px) {
+      .panels {
+        grid-template-columns: 100%;
+      }
+      section {
+        grid-row: 1;
+      }
+      #view {
+        height: 48vh;
+      }
+      #list {
+        height: 310px;
+      }
+      td,
+      th {
+        padding: 12px 5px;
+      }
+      header small {
+        display: none;
+      }
+    }
+
+    #notice {
+      background: #fff3ce;
+      padding: 10px 3%;
+      line-height: 1.4;
+    }
+    header select {
+      color: #123;
+    }
+    @media (max-width: 600px) {
+      header {
+        padding: 10px;
+        gap: 6px;
+      }
+      #demo {
+        margin-left: auto;
+      }
+      #kind {
+        flex: 1;
+      }
+      #openFile {
+        flex: 1;
+      }
+      .bar,
+      footer {
+        padding: 9px;
+        gap: 6px;
+      }
+      button,
+      select {
+        padding: 9px;
+      }
+      #info {
+        width: 100%;
+      }
+      #view {
+        height: 36vh;
+      }
+      main {
+        margin: 12px 2%;
+      }
+      .tools {
+        margin-bottom: 10px;
+      }
+      #list {
+        height: 240px;
+      }
+      input {
+        font-size: 16px;
+      }
+      #mode {
+        font-size: 11px;
+      }
+      #name {
+        width: 100%;
+        font-size: 17px;
+      }
+      #summary {
+        width: 100%;
+      }
+    }
+    td {
+      font-size: 12px;
+      padding: 12px 5px;
+    }
+    td:first-child {
+      padding-left: 10px;
+    }
+    #list table {
+      min-width: 385px;
+    }
+    @media (max-width: 600px) {
+      #list table {
+        min-width: 0;
+      }
+      td,
+      th {
+        font-size: 11px;
+        padding: 9px 3px;
+      }
+      td:first-child {
+        padding-left: 4px;
+      }
+      #view {
+        height: 40vh;
+      }
+      #message {
+        font-size: 12px;
+      }
+    }
+    #picker {
+      width: min(925px, 96vw);
+      max-height: 94dvh;
+      overflow: auto;
+      padding: 18px;
+    }
+    #picker [hidden],
+    #links[hidden] {
+      display: none;
+    }
+    #picker input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+      accent-color: #087968;
+      margin: 3px;
+    }
+    #together {
+      margin: 6px 0;
+      font-weight: bold;
+    }
+    #picker input {
+      margin: 0;
+    }
+    #cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+      padding: 10px 0;
+      overflow: auto;
+      max-height: 44vh;
+    }
+    #cards > div {
+      border: 2px solid #d6dee5;
+      border-radius: 9px;
+      padding: 7px;
+    }
+    #cards label {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    #cards .chosen {
+      background: #e1f6ef;
+      border-color: #087968;
+    }
+    #cards img {
+      display: block;
+      object-fit: contain;
+      width: 100%;
+      height: 120px;
+      background: white;
+      margin: 6px 0;
+    }
+    #cards input:not([type="checkbox"]) {
+      padding: 6px;
+      margin-top: 6px;
+    }
+    #picker .bar {
+      position: sticky;
+      bottom: 0;
+      background: white;
+      padding: 8px 0;
+    }
+    #links {
+      padding: 14px;
+      display: grid;
+      gap: 8px;
+      background: #f1faf7;
+      overflow-wrap: anywhere;
+    }
+    #links div {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    #links button {
+      white-space: normal;
+      text-align: left;
+    }
+    #links select {
+      width: min(330px, 100%);
+    }
+    @media (max-width: 480px) {
+      #cards {
+        grid-template-columns: 1fr 1fr;
+        max-height: 36vh;
+      }
+      #picker {
+        padding: 10px;
+      }
+      #picker .tools {
+        gap: 4px;
+      }
+      #picker button {
+        font-size: 13px;
+      }
+    }
+    #helpCenter {
+      width: min(690px, 96vw);
+      max-width: 96vw;
+      max-height: 91dvh;
+      padding: 0;
+      line-height: 1.5;
+    }
+    #helpCenter[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    #helpCenter [hidden],
+    #tourBar[hidden] {
+      display: none;
+    }
+    .helpBody {
+      overflow: auto;
+      padding: 16px 22px;
+      overscroll-behavior: contain;
+    }
+    .helpHead,
+    #welcome,
+    .tourButtons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .helpHead {
+      padding: 14px 22px;
+      background: #11283d;
+      color: white;
+    }
+    .helpHead small {
+      font-weight: bold;
+      color: #7be1c7;
+      letter-spacing: 1.6px;
+      font-size: 10px;
+    }
+    .helpHead h2 {
+      font-size: 22px;
+    }
+    #closeHelp {
+      color: #183248;
+    }
+    #helpSearch {
+      font-size: 16px;
+      padding: 12px;
+      margin: 0 0 14px;
+    }
+    #welcome {
+      background: #e1f5ef;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      color: #124d44;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    #topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    #topics button {
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 24px;
+    }
+    #topics button[aria-pressed="true"] {
+      background: #17334c;
+      color: white;
+    }
+    #found {
+      color: #496171;
+      font-size: 13px;
+    }
+    #answers details {
+      border-top: 1px solid #dee6ec;
+    }
+    #answers summary {
+      padding: 14px 0;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    #answers details[open] summary {
+      color: #006e60;
+    }
+    #answers p,
+    #answers ol {
+      margin: 0 0 14px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+    #answers ol {
+      padding-left: 22px;
+    }
+    #answers li {
+      margin-bottom: 8px;
+    }
+    #tourBar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94vw, 460px);
+      padding: 16px;
+      max-height: 45dvh;
+      overflow: auto;
+      background: white;
+      box-shadow: 0 4px 30px #0c223544;
+      z-index: 10;
+      border-radius: 12px;
+      border: 2px solid #087968;
+    }
+    #tourTitle {
+      color: #056355;
+    }
+    #tourText {
+      line-height: 1.45;
+      margin: 8px 0 12px;
+    }
+    .tourFocus {
+      outline: 3px solid #00a990;
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+    body.touring {
+      padding-bottom: 50dvh;
+    }
+    #learn {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 10px 3%;
+      background: #e2f4f0;
+      color: #14574e;
+    }
+    #learn button {
+      padding: 6px 10px;
+    }
+    .contextHelp {
+      font-size: 13px;
+      padding: 6px 9px;
+    }
+    @media (max-width: 600px) {
+      .helpBody,
+      .helpHead {
+        padding: 12px;
+      }
+      #learn {
+        font-size: 13px;
+      }
+      #helpBtn {
+        margin-left: auto;
+      }
+      #tourBar {
+        padding: 10px;
+      }
+      #takeTour {
+        width: 100%;
+      }
+      #topics button {
+        font-size: 12px;
+      }
+    }
+
+    #notice a { color: inherit; text-decoration: underline; }
+    #learn[hidden] {
+      display: none;
+    }
+  </style>
+  <header>
+    <svg
+      width="32"
+      height="32"
+      viewBox="0 0 32 32"
+      fill="none"
+      stroke="#5be2bd"
+      stroke-width="3"
+    >
+      <path d="M4 8H18V24H28M4 24H11V16M24 16V8H28" />
+      <circle cx="4" cy="8" r="2" />
+      <circle cx="28" cy="24" r="2" /></svg
+    ><strong>WireAtlas · Demo</strong
+    ><small class="push" id="locationLabel">● &nbsp; Sample mode</small>
+    ><button id="helpBtn" data-help="" aria-haspopup="dialog">? Help</button>
+    ><button id="demo">Training panels</button>
+    ><button id="split" class="primary">Try linked pages</button>
+  </header>
+  <div id="notice">
+    <strong>Browser demo:</strong> work with pre-analyzed synthetic drawings. Nothing is uploaded.
+    For your own PDFs or images, <a href="https://github.com/vijayassrao/wireatlas#run-locally">run the full tool locally</a>.
+    <a href="linked-pages.pdf" download>Download the sample PDF</a>.
+  </div>
+  <div id="learn">
+    <b>New to WireAtlas?</b><button id="quickTour">Take a tour</button
+    ><button data-help="first wire">First wire guide</button
+    ><button id="dismissLearn" class="push" aria-label="Dismiss introduction">
+      ×
+    </button>
+  </div>
+  <main>
+    <p id="message" role="status"></p>
+    <div class="tools">
+      <h1 id="name">Loading sample…</h1>
+      <small id="summary"></small
+      ><button id="save" class="push" disabled>Save review</button>
+      <button id="exportCsv">↓ &nbsp; Export CSV</button>
+    </div>
+    <div class="panels">
+      <aside>
+        <div class="bar">
+          <h2>Connections</h2>
+          <b id="count"></b
+          ><input
+            type="search"
+            id="search"
+            placeholder="Search IDs, zones"
+            aria-label="Search IDs or zones"
+            class="push"
+          />
+        </div>
+        <div id="list">
+          <table>
+            <thead>
+              <tr>
+                <th>Trace ID</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Pg</th>
+                <th>Grid</th>
+                <th>Panel</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p id="empty" hidden style="padding: 12px">
+            No matches. Clear your search or draw a trace on the sheet.
+            <button class="contextHelp" data-help="missing wires">
+              Troubleshoot
+            </button>
+          </p>
+        </div>
+        <footer>
+          <small
+            >Grid A1–F8 runs from top left to bottom right. Edit a row to use
+            printed zones.</small
+          >
+        </footer>
+      </aside>
+      <section>
+        <div class="bar">
+          <select id="page" aria-label="Page"></select
+          ><small id="mode"></small
+          ><button id="minus" aria-label="Zoom out">−</button
+          ><span id="zoom"></span
+          ><button id="plus" aria-label="Zoom in">+</button
+          ><button id="fit">Fit</button><button id="grid">Grid</button>
+        </div>
+        <div id="view">
+          <svg id="sheet" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <footer>
+          <span id="info"></span
+          ><button id="focusRoute" class="push">Locate</button
+          ><button id="edit">Edit</button
+          ><button id="add" class="primary">+ Trace</button>
+        </footer>
+        <div id="links" hidden></div>
+        <div id="drawHint" hidden>
+          Click the start, bends and end. Drag to pan.
+          <button class="contextHelp" data-help="draw a missed">
+            Tracing help</button
+          ><button id="undo">Undo</button> <button id="finish">Finish</button>
+        </div>
+      </section>
+    </div>
+    <small
+      >Drag to pan · Use + and − to zoom · Save review includes page images and
+      traces. Keep the file private.</small
+    >
+  </main>
+  <dialog id="helpCenter" aria-labelledby="helpTitle">
+    <div class="helpHead">
+      <div>
+        <small>WIREATLAS</small>
+        <h2 id="helpTitle">Help Center</h2>
+      </div>
+      <button id="closeHelp" class="push">Close</button>
+    </div>
+    <div class="helpBody">
+      <input
+        id="helpSearch"
+        type="search"
+        placeholder="Search help, e.g. missing wires"
+        aria-label="Search help"
+      />
+      <div id="welcome">
+        <div>
+          <b>New to WireAtlas?</b><br />Explore the controls in five steps.
+        </div>
+        <button class="primary" id="takeTour">Start tour</button>
+      </div>
+      <div id="topics" role="group" aria-label="Filter articles"></div>
+      <p role="status" id="found"></p>
+      <div id="answers"></div>
+      <button id="clearHelp" hidden>Show all articles</button>
+      <p>
+        <small
+          >Help searches stay in this browser. Check every trace against the
+          original drawing.</small
+        >
+      </p>
+    </div>
+  </dialog>
+  <div id="tourBar" hidden role="region" aria-label="Guided tour">
+    <div aria-live="polite">
+      <b id="tourTitle"></b>
+      <p id="tourText"></p>
+    </div>
+    <div class="tourButtons">
+      <button id="exitTour">End tour</button
+      ><button class="push" id="previousStep">Back</button
+      ><button id="nextStep" class="primary">Next</button>
+    </div>
+  </div>
+  <dialog id="picker" aria-labelledby="pickTitle">
+    <h2 id="pickTitle">Choose pages to trace</h2>
+    <button type="button" class="contextHelp" data-help="select only">
+      Help choosing pages
+    </button>
+    <p id="pickDesc">
+      Suggestions use page previews and searchable text. Review the selection
+      before tracing.
+    </p>
+    <div class="tools">
+      <button id="findPages">Find wiring diagrams</button>
+      <button id="allPages">Whole document</button>
+      <button id="nonePages">Clear all</button>
+    </div>
+    <input
+      type="search"
+      id="pageQuery"
+      placeholder="Search page number or PDF text"
+      aria-label="Search page number or PDF text"
+    />
+    <label id="together"
+      ><input id="same" type="checkbox" /> Selected pages form one wiring
+      diagram</label
+    >
+    <small id="groupHelp"
+      >For several diagrams, give related pages the same group name. Leave
+      unrelated pages blank.</small
+    >
+    <div id="cards"></div>
+    <div class="bar">
+      <b id="total"></b><button class="push" id="stopPick">Cancel</button
+      ><button id="run" class="primary">Trace selected</button>
+    </div>
+  </dialog>
+  <dialog id="editor">
+    <form id="form">
+      <h2>Connection details</h2>
+      <button class="contextHelp" type="button" data-help="correct or delete">
+        Editing help
+      </button>
+      <p></p>
+      <label>Trace ID<input id="wire" maxlength="80" /></label
+      ><label>From<input required id="src" maxlength="80" /></label
+      ><label>To<input required id="dst" maxlength="80" /></label
+      ><label>Printed zones (optional)<input id="zone" maxlength="80" /></label>
+      <button type="button" id="remove">Delete</button>
+      <button type="button" id="cancel">Cancel</button>
+      <button class="primary">Save</button>
+    </form>
+  </dialog>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      view = $("view"),
+      sheet = $("sheet");
+    let sampleRequest;
+    function getSamples() {
+      return sampleRequest ||= fetch("./samples.json").then((response) => {
+        if (!response.ok) throw Error("Samples are unavailable");
+        return response.json();
+      }).catch((err) => { sampleRequest = null; throw err; });
+    }
+    let pages = [],
+      rows = [],
+      selected,
+      pg = 0,
+      scale = 1,
+      x = 0,
+      y = 0,
+      grid = false,
+      draft = null,
+      drag,
+      dirty = false,
+      busy = false;
+    const current = () => pages[pg];
+    function cell([u, v], p) {
+      return (
+        "ABCDEF"[Math.min(5, Math.max(0, Math.floor((6 * v) / p.height)))] +
+        (1 + Math.min(7, Math.max(0, Math.floor((8 * u) / p.width))))
+      );
+    }
+    function pickPages(items, wire) {
+      const dlg = $("picker"),
+        cards = $("cards");
+      cards.replaceChildren();
+      $("same").checked = false;
+      $("pageQuery").value = "";
+      $("together").hidden =
+        $("groupHelp").hidden =
+        $("findPages").hidden =
+          !wire;
+      const controls = items.map((item) => {
+        const card = document.createElement("div"),
+          label = document.createElement("label");
+        const check = document.createElement("input"),
+          image = document.createElement("img"),
+          group = document.createElement("input");
+        check.type = "checkbox";
+        check.checked = true;
+        check.setAttribute("aria-label", "Page " + item.number);
+        image.src = "data:image/jpeg;base64," + item.thumb;
+        image.alt = "";
+        group.placeholder = "Group name";
+        group.maxLength = 32;
+        group.setAttribute("aria-label", "Group for page " + item.number);
+        label.append(check, " Page " + item.number, image);
+        if (item.likely && wire) label.append("Likely wiring");
+        card.append(label, group);
+        cards.append(card);
+        check.onchange = update;
+        return { item, check, card, group };
+      });
+      function update() {
+        const chosen = controls.filter((c) => c.check.checked);
+        $("total").textContent =
+          chosen.length + " / " + controls.length + " selected";
+        $("run").disabled = !chosen.length;
+        for (const { card, group, check } of controls) {
+          card.classList.toggle("chosen", check.checked);
+          group.hidden = !wire || $("same").checked;
+          group.disabled = !check.checked;
+        }
+      }
+      function set(mode) {
+        for (const c of controls)
+          c.check.checked =
+            mode === "all" || (mode === "find" && c.item.likely);
+        $("pageQuery").value = "";
+        $("pageQuery").oninput();
+        update();
+      }
+      $("pageQuery").oninput = () => {
+        const q = $("pageQuery").value.trim().toLowerCase();
+        for (const c of controls)
+          c.card.hidden =
+            !!q &&
+            !(/^\d+$/.test(q)
+              ? String(c.item.number) === q
+              : c.item.text.toLowerCase().includes(q));
+      };
+      $("same").onchange = update;
+      $("findPages").onclick = () => set("find");
+      $("allPages").onclick = () => set("all");
+      $("nonePages").onclick = () => set("none");
+      $("stopPick").onclick = () => dlg.close("cancel");
+      $("run").onclick = () => dlg.close("run");
+      update();
+      dlg.returnValue = "";
+      dlg.showModal();
+      return new Promise(
+        (resolve) =>
+          (dlg.onclose = () => {
+            const selected = controls.filter((c) => c.check.checked);
+            resolve(
+              dlg.returnValue === "run"
+                ? selected.map(({ item, group }) => ({
+                    number: item.number,
+                    group: wire
+                      ? $("same").checked
+                        ? "Diagram 1"
+                        : group.value.trim()
+                      : "",
+                  }))
+                : null,
+            );
+            cards.replaceChildren();
+          }),
+      );
+    }
+
+    function pageNo(pg) {
+      return pages[pg].number ?? pg + 1;
+    }
+    function siblings(r) {
+      if (!r || !pages[r.pg].group) return [];
+      return rows.filter(
+        (t) => t.pg !== r.pg && pages[t.pg].group === pages[r.pg].group,
+      );
+    }
+    function related(r) {
+      const norm = (s) =>
+        String(s || "")
+          .trim()
+          .toUpperCase()
+          .replace(/\s+/g, " ");
+      const wire = norm(r.wire);
+      const pins = [r.src, r.dst]
+        .map(norm)
+        .filter((s) => s && !["?", "UNRESOLVED", "UNKNOWN", "-"].includes(s));
+      const candidates = [];
+      for (const t of siblings(r)) {
+        const sameWire = wire && wire !== "?" && wire === norm(t.wire);
+        const shared = [t.src, t.dst].map(norm).filter((s) => pins.includes(s));
+        const manual = r.links?.includes(t.uid);
+        if (!manual && !sameWire && !shared.length) continue;
+        const reason = manual
+          ? "Manually linked"
+          : shared.length === 2
+            ? "Repeated endpoints"
+            : sameWire && shared.length
+              ? "Wire and terminal match"
+              : sameWire
+                ? "Wire ID only"
+                : "Shared terminal";
+        candidates.push({ t, reason });
+      }
+      return candidates;
+    }
+    // Join only unambiguous, non-branching chains with one segment per sheet.
+    // Drawing order is geometric and does not imply current direction.
+    function chain(r) {
+      const norm = (s) =>
+        String(s || "")
+          .trim()
+          .toUpperCase()
+          .replace(/\s+/g, " ");
+      const group = pages[r.pg].group,
+        wire = norm(r.wire);
+      if (!group || !wire || wire === "?") return "";
+      const parts = rows.filter(
+        (t) => pages[t.pg].group === group && norm(t.wire) === wire,
+      );
+      if (
+        parts.length < 2 ||
+        new Set(parts.map((t) => t.pg)).size !== parts.length
+      )
+        return "";
+      const at = new Map();
+      for (const t of parts) {
+        for (const pin of [t.src, t.dst]) {
+          const k = norm(pin);
+          if (!k || ["?", "UNKNOWN", "UNRESOLVED", "-"].includes(k)) return "";
+          if (!at.has(k)) at.set(k, []);
+          at.get(k).push(t);
+          if (at.get(k).length > 2) return "";
+        }
+      }
+      const ends = [...at.keys()].filter((k) => at.get(k).length === 1);
+      if (ends.length !== 2) return "";
+      let pin = ends[0];
+      const seen = new Set(),
+        route = [pin];
+      while (seen.size < parts.length) {
+        const t = at.get(pin).find((v) => !seen.has(v));
+        if (!t) return "";
+        seen.add(t);
+        pin = norm(norm(t.src) === pin ? t.dst : t.src);
+        route.push("p." + pageNo(t.pg), pin);
+      }
+      return route.join(" — ");
+    }
+    function showLinks() {
+      const area = $("links");
+      area.replaceChildren();
+      const r = selected,
+        group = pages[pg]?.group;
+      area.hidden = !group || !!draft;
+      if (area.hidden) return;
+      const label = document.createElement("b");
+      label.textContent = group + " · Cross-page review";
+      area.append(label);
+      if (!r) return;
+      const summary = chain(r);
+      if (summary) {
+        const span = document.createElement("span");
+        span.textContent = "Candidate route · " + summary;
+        area.append(span);
+      }
+      const matches = related(r);
+      const note = document.createElement("small");
+      note.textContent = matches.length
+        ? "Check each possible continuation against both sheets."
+        : "No matching ID. You can link a continuation manually.";
+      area.append(note);
+      const caption = (t) =>
+        "Page " +
+        pageNo(t.pg) +
+        " · " +
+        (t.wire || "?") +
+        " · " +
+        t.src +
+        " → " +
+        t.dst;
+      for (const { t, reason } of matches) {
+        const line = document.createElement("div"),
+          jump = document.createElement("button");
+        jump.textContent = caption(t);
+        jump.onclick = () => {
+          select(t, true);
+          view.scrollIntoView({ block: "center" });
+        };
+        line.append(jump, " " + reason);
+        area.append(line);
+      }
+      const other = siblings(r);
+      if (!other.length) return;
+      const choice = document.createElement("select"),
+        apply = document.createElement("button");
+      choice.setAttribute("aria-label", "Continuation on another page");
+      choice.add(new Option("Choose a trace on another page", ""));
+      for (const t of other) choice.add(new Option(caption(t), t.uid));
+      const get = () => other.find((t) => t.uid === choice.value);
+      choice.onchange = () => {
+        apply.disabled = !choice.value;
+        apply.textContent = r.links?.includes(choice.value)
+          ? "Remove manual link"
+          : "Link traces";
+      };
+      choice.onchange();
+      apply.onclick = () => {
+        const t = get();
+        if (!t) return;
+        const remove = r.links?.includes(t.uid);
+        for (const [a, b] of [
+          [r, t],
+          [t, r],
+        ])
+          a.links = remove
+            ? (a.links || []).filter((id) => id !== b.uid)
+            : [...new Set([...(a.links || []), b.uid])];
+        dirty = true;
+        showLinks();
+      };
+      const controls = document.createElement("div");
+      controls.append(choice, apply);
+      area.append(controls);
+    }
+
+    function fields(r) {
+      let a = cell(r.path[0], pages[r.pg]),
+        b = cell(r.path.at(-1), pages[r.pg]);
+      return [
+        r.wire || "?",
+        r.src,
+        r.dst,
+        pageNo(r.pg),
+        r.zone || (a === b ? a : a + "–" + b),
+        r.panel || "—",
+      ];
+    }
+    function visible() {
+      return rows.filter((r) =>
+        fields(r)
+          .join(" ")
+          .toLowerCase()
+          .includes($("search").value.trim().toLowerCase()),
+      );
+    }
+    function table() {
+      showLinks();
+      const counts = pages.map(() => 0);
+      for (const r of rows) counts[r.pg]++;
+      Array.from($("page").options).forEach(
+        (opt, i) =>
+          (opt.textContent =
+            "Page " + pageNo(i) + " · " + counts[i] + " traces"),
+      );
+      const body = document.querySelector("tbody");
+      body.replaceChildren();
+      let matches = visible();
+      $("count").textContent = matches.length;
+      $("empty").hidden = !!matches.length;
+      $("exportCsv").disabled = !matches.length;
+      for (const r of matches) {
+        let tr = body.insertRow();
+        tr.tabIndex = 0;
+        if (r.dst === "Unresolved") tr.style.color = "#a84512";
+        if (selected === r) tr.className = "active";
+        for (let val of fields(r)) tr.insertCell().textContent = val;
+        tr.onclick = () => {
+          if (draft) return;
+          select(r, true);
+          if (innerWidth <= 1050) view.scrollIntoView({ block: "center" });
+        };
+        tr.onkeydown = (e) => {
+          if (e.key === "Enter") tr.click();
+        };
+      }
+    }
+    function select(r, focus = false) {
+      selected = r;
+      if (r) pg = r.pg;
+      $("page").value = pg;
+      table();
+      render();
+      fit(focus && r ? r.path : null);
+    }
+    function render() {
+      const p = current();
+      if (!p) return;
+      $("mode").textContent = p.mode;
+      $("info").textContent = draft
+        ? "Drawing route"
+        : selected
+          ? fields(selected).slice(0, 3).join("  /  ")
+          : "Select a connection";
+      $("edit").disabled = $("focusRoute").disabled = !selected || !!draft;
+      $("page").disabled = !!draft;
+      $("add").textContent = draft ? "Cancel trace" : "+ Trace";
+      $("drawHint").hidden = !draft;
+      $("finish").disabled = !draft || draft.length < 2;
+      sheet.setAttribute("viewBox", [0, 0, p.width, p.height].join(" "));
+      function shape(tag, attr) {
+        const el = document.createElementNS(sheet.namespaceURI, tag);
+        for (let k in attr) el.setAttribute(k, attr[k]);
+        sheet.append(el);
+        return el;
+      }
+      if (sheet.dataset.page !== String(pg)) {
+        sheet.replaceChildren();
+        shape("image", {
+          width: p.width,
+          height: p.height,
+          href: p.image.startsWith("svg:")
+            ? "data:image/svg+xml;base64," + p.image.slice(4)
+            : "data:image/png;base64," + p.image,
+          preserveAspectRatio: "none",
+        });
+        sheet.dataset.page = pg;
+      }
+      while (sheet.children.length > 1) sheet.lastChild.remove();
+      if (grid)
+        for (let i = 0; i < 8; i++)
+          for (let j = 0; j < 6; j++) {
+            let w = p.width / 8,
+              h = p.height / 6;
+            shape("rect", {
+              x: i * w,
+              y: j * h,
+              width: w,
+              height: h,
+              stroke: "#367ca666",
+              fill: "none",
+              "vector-effect": "non-scaling-stroke",
+            });
+            shape("text", {
+              x: i * w + w * 0.04,
+              y: j * h + h * 0.15,
+              fill: "#3379a2",
+              "font-size": Math.min(w, h) * 0.12,
+            }).textContent = "ABCDEF"[j] + (i + 1);
+          }
+      let path = draft || selected?.path;
+      if (!path?.length) return;
+      for (let [a, b, c, d] of selected?.boxes || [])
+        shape("rect", {
+          x: a - 3,
+          y: b - 2,
+          width: c - a + 6,
+          height: d - b + 4,
+          fill: "#ffc03b66",
+          stroke: "#dc8500",
+          "vector-effect": "non-scaling-stroke",
+        });
+      if (selected?.circles) {
+        selected.circles.forEach(([cx, cy, r], i) => {
+          const color = i ? "#c54900" : "#007a8b";
+          shape("circle", {
+            cx,
+            cy,
+            r,
+            stroke: color,
+            fill: color,
+            "fill-opacity": 0.18,
+            "stroke-width": 3,
+            "vector-effect": "non-scaling-stroke",
+          });
+        });
+        return;
+      }
+      if (selected?.panel && selected.boxes?.length) {
+        const clip = shape("clipPath", {
+          id: "avoidText",
+          clipPathUnits: "userSpaceOnUse",
+        });
+        const cuts = selected.boxes
+          .map(
+            ([a, b, c, d]) =>
+              "M" +
+              (a - 0.4) +
+              " " +
+              (b - 0.4) +
+              "H" +
+              (c + 0.4) +
+              "V" +
+              (d + 0.4) +
+              "H" +
+              (a - 0.4) +
+              "Z",
+          )
+          .join(" ");
+        clip.append(
+          shape("path", {
+            d: "M0 0H" + p.width + "V" + p.height + "H0Z " + cuts,
+            "clip-rule": "evenodd",
+          }),
+        );
+      }
+      for (let [stroke, width] of [
+        ["#00bc9470", 11],
+        ["#007b69", 3],
+      ])
+        shape("polyline", {
+          points: path.join(" "),
+          "clip-path":
+            selected?.panel && selected.boxes?.length
+              ? "url(#avoidText)"
+              : "none",
+          stroke,
+          fill: "none",
+          "stroke-width": width,
+          "vector-effect": "non-scaling-stroke",
+        });
+      for (let [cx, cy] of [path[0], path.at(-1)])
+        shape("circle", {
+          cx,
+          cy,
+          r: (selected?.panel ? 2 : 5) / scale,
+          fill: "#fff",
+          stroke: "#00816f",
+          "stroke-width": 3,
+          "vector-effect": "non-scaling-stroke",
+        });
+    }
+    function place() {
+      const p = current();
+      Object.assign(sheet.style, {
+        left: x + "px",
+        top: y + "px",
+        width: p.width * scale + "px",
+        height: p.height * scale + "px",
+      });
+      $("zoom").textContent = Math.round((scale / base()) * 100) + "%";
+    }
+    function base() {
+      return Math.min(
+        (view.clientWidth - 32) / current().width,
+        (view.clientHeight - 32) / current().height,
+      );
+    }
+    function fit(path) {
+      if (!current()) return;
+      let p = current(),
+        cx = p.width / 2,
+        cy = p.height / 2;
+      scale = base();
+      if (path) {
+        let xx = path.map((t) => t[0]),
+          yy = path.map((t) => t[1]);
+        let w = Math.max(...xx) - Math.min(...xx),
+          h = Math.max(...yy) - Math.min(...yy);
+        cx = Math.min(...xx) + w / 2;
+        cy = Math.min(...yy) + h / 2;
+        scale = Math.max(
+          scale,
+          Math.min(
+            32 * scale,
+            view.clientWidth / (w * 1.3 || 1),
+            view.clientHeight / (h * 1.4 || 1),
+          ),
+        );
+        if (scale === base()) {
+          cx = p.width / 2;
+          cy = p.height / 2;
+        }
+      }
+      x = view.clientWidth / 2 - scale * cx;
+      y = view.clientHeight / 2 - scale * cy;
+      place();
+      render();
+    }
+    function zoom(f, u = view.clientWidth / 2, v = view.clientHeight / 2) {
+      if (!current()) return;
+      let next = Math.max(base() * 0.5, Math.min(base() * 128, scale * f));
+      x = u - ((u - x) * next) / scale;
+      y = v - ((v - y) * next) / scale;
+      scale = next;
+      place();
+      render();
+    }
+    view.onwheel = (e) => {
+      e.preventDefault();
+      let b = view.getBoundingClientRect();
+      zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - b.left, e.clientY - b.top);
+    };
+    view.onpointerdown = (e) => {
+      if (!current()) return;
+      view.setPointerCapture(e.pointerId);
+      drag = [e.clientX, e.clientY, x, y];
+    };
+    view.onpointermove = (e) => {
+      if (drag) {
+        x = drag[2] + e.clientX - drag[0];
+        y = drag[3] + e.clientY - drag[1];
+        place();
+      }
+    };
+    view.onpointercancel = () => (drag = null);
+    view.onpointerup = (e) => {
+      if (draft && drag && Math.hypot(x - drag[2], y - drag[3]) < 4) {
+        let b = sheet.getBoundingClientRect();
+        if (
+          e.clientX >= b.left &&
+          e.clientX <= b.right &&
+          e.clientY >= b.top &&
+          e.clientY <= b.bottom
+        )
+          draft.push([
+            (e.clientX - b.left) / scale,
+            (e.clientY - b.top) / scale,
+          ]);
+        render();
+      }
+      drag = null;
+    };
+    $("plus").onclick = () => zoom(1.3);
+    $("minus").onclick = () => zoom(1 / 1.3);
+    $("grid").onclick = () => {
+      grid = !grid;
+      $("grid").classList.toggle("primary", grid);
+      render();
+    };
+    $("fit").onclick = () => fit();
+    window.onresize = () => fit();
+    $("focusRoute").onclick = () => fit(selected.path);
+    $("page").onchange = (e) => {
+      pg = +e.target.value;
+      select(rows.find((r) => r.pg === pg));
+    };
+    $("search").oninput = table;
+    $("add").onclick = () => {
+      if (!current()) return;
+      draft = draft ? null : [];
+      selected = null;
+      render();
+      table();
+    };
+    $("undo").onclick = () => {
+      draft.pop();
+      render();
+    };
+    const keys = ["wire", "src", "dst", "zone"];
+    $("finish").onclick = $("edit").onclick = () => {
+      for (let k of keys) $(k).value = selected?.[k] || "";
+      $("remove").hidden = !!draft;
+      $("editor").showModal();
+    };
+    $("cancel").onclick = () => $("editor").close();
+    $("remove").onclick = () => {
+      for (const t of rows)
+        if (t.links) t.links = t.links.filter((id) => id !== selected.uid);
+      rows = rows.filter((r) => r !== selected);
+      dirty = true;
+      $("editor").close();
+      select(null);
+    };
+    $("form").onsubmit = (e) => {
+      e.preventDefault();
+      let r = selected || { pg, path: draft, uid: crypto.randomUUID() };
+      for (let k of keys) r[k] = $(k).value.trim();
+      if (draft) rows.push(r);
+      r.method = draft ? "Manual" : "Edited";
+      draft = null;
+      dirty = true;
+      $("search").value = "";
+      $("editor").close();
+      select(r, true);
+    };
+    $("exportCsv").onclick = () => {
+      const quote = (v) =>
+        '"' +
+        String(v)
+          .replace(/^(?=\s*[=+@-])/, "'")
+          .replaceAll('"', '""') +
+        '"';
+      let data = [
+        [
+          "Trace ID",
+          "From",
+          "To",
+          "Page",
+          "Zone",
+          "Panel",
+          "Zone source",
+          "Method",
+          "Status",
+          "Diagram group",
+          "Cross-page traces",
+          "Candidate route",
+        ],
+        ...visible().map((r) => [
+          ...fields(r),
+          r.zone ? "Entered" : "Generated",
+          r.method,
+          "Verify against source",
+          pages[r.pg].group || "",
+          related(r)
+            .map(
+              ({ t, reason }) =>
+                "Page " +
+                pageNo(t.pg) +
+                " " +
+                (t.wire || "?") +
+                " " +
+                t.src +
+                " to " +
+                t.dst +
+                " (" +
+                reason +
+                ")",
+            )
+            .join(" | "),
+          chain(r),
+        ]),
+      ];
+      let a = document.createElement("a");
+      a.download = "connections.csv";
+      a.href = URL.createObjectURL(
+        new Blob(
+          ["\ufeff" + data.map((row) => row.map(quote).join(",")).join("\r\n")],
+          { type: "text/csv" },
+        ),
+      );
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    $("save").onclick = () => {
+      const doc = {
+        version: 1,
+        name: $("name").textContent,
+        pages: pages.map((p, i) => ({
+          ...p,
+          rows: rows.filter((r) => r.pg === i),
+        })),
+      };
+      const a = document.createElement("a");
+      a.download = "wireatlas-review.json";
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(doc)], { type: "application/json" }),
+      );
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    };
+    async function load(linked = false) {
+      if (busy || ((dirty || draft) && !confirm("Discard current edits and open a sample?")))
+        return;
+      busy = true;
+      $("save").disabled = $("demo").disabled = $("split").disabled = true;
+      const previous = $("message").textContent;
+      $("message").textContent = "Loading the synthetic sample…";
+      document.querySelector(".panels").inert = true;
+      try {
+        const samples = await getSamples();
+        const title = linked ? "Linked pages.pdf" : "Training panels.pdf";
+        if (linked) {
+          const picked = await pickPages(samples.inventory, true);
+          if (!picked) { $("message").textContent = previous; return; }
+          pages = picked.map(({number,group}) => ({
+            ...structuredClone(samples.linked.find((page) => page.number === number)), group
+          }));
+        } else {
+          pages = structuredClone(samples.training);
+        }
+        rows = pages.flatMap((p, pg) =>
+          p.rows.map((r) => ({
+            ...r,
+            pg,
+            uid: r.uid || crypto.randomUUID(),
+            method: r.method || p.mode,
+          })),
+        );
+        $("name").textContent = title;
+        $("summary").textContent =
+          pages.length +
+          " page(s) · " +
+          "Pre-analyzed synthetic sample";
+        $("page").replaceChildren(
+          ...pages.map((p, i) => new Option("Page " + pageNo(i), i)),
+        );
+        pg = rows[0]?.pg ?? 0;
+        dirty = false;
+        draft = null;
+        delete sheet.dataset.page;
+        $("search").value = "";
+        select(rows[0], true);
+        $("message").textContent =
+          "Review required · " +
+          rows.length +
+          " candidates · " +
+          rows.filter((r) => r.dst === "Unresolved").length +
+          " unresolved. Panels are numbered from top to bottom.  Check every ID and route against the original. " +
+          (pages.some((p) => !p.rows.length)
+            ? "Some sheets have no matches. Use + Trace to add routes. "
+            : "") +
+          "For document review only.";
+      } catch {
+        $("message").textContent = "Could not load the sample. Try again or view the project on GitHub.";
+      } finally {
+        busy = false;
+        $("demo").disabled = $("split").disabled = false;
+        $("save").disabled = !pages.length;
+        document.querySelector(".panels").inert = false;
+      }
+    }
+    $("split").onclick = () => load(true);
+    $("demo").onclick = () => load();
+    // The GitHub guide is also the local article source. Render only the
+    // headings, steps and inline emphasis used by this guide, as text nodes.
+    const guide = "# WireAtlas demo guide\n\n## Getting started\n### Find your first wire\n1. Open Training panels and type W-102 in Connections.\n2. Select the resulting row to highlight it on the synthetic drawing.\n3. Use Locate, zoom, and drag to inspect the path.\n\n### Follow wire W-501 across pages\n1. Select Try linked pages and then Find wiring diagrams.\n2. Check that pages 2 and 4 are selected, then tick Selected pages form one wiring diagram.\n3. Select Trace selected. Find W-501 and choose the suggested linked route to follow it through X301 from J101 to P401.\n\n## Reviewing results\n### Draw a missed wire\n1. Select + Trace, then click the start, bends and end of the route.\n2. Select Finish. Enter the trace ID and endpoints, then save.\n3. Use Edit to correct a trace. Export CSV to download the filtered table.\n\n### Troubleshoot missing wires\nOnly pre-analyzed synthetic examples are available in this demo. For your own files, install the full tool from GitHub and review every extracted result against the original drawing.\n";
+    const articles = [];
+    let category = "";
+    for (const line of guide.split("\n")) {
+      if (line.startsWith("## ")) category = line.slice(3);
+      else if (line.startsWith("### "))
+        articles.push({ category, title: line.slice(4), lines: [] });
+      else if (line.trim() && articles.length) articles.at(-1).lines.push(line);
+    }
+    const help = $("helpCenter"),
+      query = $("helpSearch");
+    let topic = "All";
+    function drawAnswers(openTitle) {
+      const terms = query.value.toLowerCase().trim().split(/\s+/);
+      const answers = $("answers");
+      answers.replaceChildren();
+      for (const item of articles) {
+        if (openTitle && item.title !== openTitle) continue;
+        if (topic !== "All" && topic !== item.category) continue;
+        const content = [item.category, item.title, ...item.lines]
+          .join(" ")
+          .toLowerCase();
+        if (!terms.every((t) => content.includes(t))) continue;
+        const details = document.createElement("details"),
+          title = document.createElement("summary");
+        title.textContent = item.title;
+        details.append(title);
+        let list = null;
+        for (const line of item.lines) {
+          const step = /^\d+\. /.test(line);
+          if (step && !list) {
+            list = document.createElement("ol");
+            details.append(list);
+          }
+          if (!step) list = null;
+          const block = document.createElement(step ? "li" : "p");
+          line
+            .replace(/^\d+\. /, "")
+            .split("**")
+            .forEach((part, i) => {
+              if (i % 2) {
+                const b = document.createElement("b");
+                b.textContent = part;
+                block.append(b);
+              } else block.append(part);
+            });
+          (list || details).append(block);
+        }
+        details.open = item.title === openTitle;
+        answers.append(details);
+      }
+      const count = answers.children.length;
+      $("found").textContent = count
+        ? count + (count === 1 ? " article" : " articles")
+        : "No matching articles. Try one word such as OCR, pages or CSV.";
+      $("clearHelp").hidden = !!count && !openTitle;
+      for (const btn of $("topics").children)
+        btn.setAttribute("aria-pressed", btn.textContent === topic);
+      if (count === 1) answers.firstChild.open = true;
+    }
+    function filterHelp(name) {
+      topic = name;
+      query.value = "";
+      drawAnswers();
+    }
+    for (const name of new Set(["All", ...articles.map((a) => a.category)])) {
+      const b = document.createElement("button");
+      b.textContent = name;
+      b.onclick = () => filterHelp(name);
+      $("topics").append(b);
+    }
+    query.oninput = () => {
+      topic = "All";
+      drawAnswers();
+    };
+    $("clearHelp").onclick = () => filterHelp("All");
+    $("closeHelp").onclick = () => help.close();
+    function openHelp(keyword = "") {
+      if (help.open) return;
+      if (!$("tourBar").hidden) endTour();
+      $("welcome").hidden =
+        Boolean(document.querySelector("dialog[open]")) || busy;
+      topic = "All";
+      const article =
+        keyword &&
+        articles.find((a) => a.title.toLowerCase().includes(keyword));
+      query.value = article ? "" : keyword;
+      drawAnswers(article?.title);
+      help.showModal();
+      help.querySelector(".helpBody").scrollTop = 0;
+      $("closeHelp").focus();
+    }
+    for (const b of document.querySelectorAll("[data-help]"))
+      b.onclick = () => openHelp(b.dataset.help);
+    const steps = [
+      [
+        "#demo",
+        "Start with a drawing",
+        "Use the training panels already on screen, or choose Try linked pages. Select Find wiring diagrams, group pages 2 and 4, then choose Trace selected.",
+      ],
+      [
+        "#search",
+        "Find a wire",
+        "In the training sample, enter W-102 in Connections. Select the row to see its path. Clear the search to see every row again.",
+      ],
+      [
+        "#page",
+        "Read the sheet",
+        "Use + and − to zoom and drag to pan. Fit shows the whole sheet. Grid shows the generated cells. Select a row and use Locate to center it.",
+      ],
+      [
+        "#add",
+        "Check the result",
+        "Compare both endpoints with the drawing. Edit corrects labels. To add a missing path, choose + Trace, tap the start, bends and end, then Finish and Save.",
+      ],
+      [
+        "#save",
+        "Keep your work",
+        "Save review downloads the analyzed pages and finished traces as JSON. Export CSV saves only the filtered table. Open saved reviews later in the full local app.",
+      ],
+    ];
+    let stepIndex = 0;
+    function showStep(i) {
+      stepIndex = i;
+      const [selector, title, text] = steps[i];
+      const target = document.querySelector(selector);
+      document.querySelector(".tourFocus")?.classList.remove("tourFocus");
+      target.classList.add("tourFocus");
+      $("tourTitle").textContent = i + 1 + " / " + steps.length + " · " + title;
+      $("tourText").textContent = text;
+      $("previousStep").disabled = i === 0;
+      $("nextStep").textContent = i === steps.length - 1 ? "Done" : "Next";
+      $("tourBar").hidden = false;
+      document.body.classList.add("touring");
+      $("nextStep").focus({ preventScroll: true });
+      const rect = target.getBoundingClientRect();
+      window.scrollBy(
+        0,
+        rect.top +
+          rect.height / 2 -
+          $("tourBar").getBoundingClientRect().top / 2,
+      );
+    }
+    function endTour() {
+      document.querySelector(".tourFocus")?.classList.remove("tourFocus");
+      document.body.classList.remove("touring");
+      $("tourBar").hidden = true;
+      $("helpBtn").focus({ preventScroll: true });
+    }
+    $("previousStep").onclick = () => showStep(stepIndex - 1);
+    $("nextStep").onclick = () =>
+      stepIndex === steps.length - 1 ? endTour() : showStep(stepIndex + 1);
+    $("exitTour").onclick = endTour;
+    $("takeTour").onclick = () => {
+      help.close();
+      showStep(0);
+    };
+    $("quickTour").onclick = () => showStep(0);
+    $("dismissLearn").onclick = () => {
+      $("learn").hidden = true;
+      try {
+        localStorage.setItem("wireatlas.hideIntro", "yes");
+      } catch {}
+    };
+    try {
+      if (localStorage.getItem("wireatlas.hideIntro") === "yes")
+        $("learn").hidden = true;
+    } catch {}
+    document.addEventListener("keydown", (e) => {
+      if (
+        e.key === "Escape" &&
+        !document.querySelector("dialog[open]") &&
+        !$("tourBar").hidden
+      )
+        endTour();
+      if (
+        e.key === "?" &&
+        !e.target.closest("input,textarea,select,[contenteditable]") &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.metaKey
+      ) {
+        e.preventDefault();
+        openHelp();
+      }
+    });
+
+    load();
+  </script>
+</html>
