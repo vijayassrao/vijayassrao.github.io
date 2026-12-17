@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MaskScope · Vision workspace</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong
+          ><svg
+            viewBox="0 0 32 32"
+            width="34"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          >
+            <path
+              d="M3 11V6Q3 3 6 3H11M21 3H26Q29 3 29 6V11M29 21V26Q29 29 26 29H21M11 29H6Q3 29 3 26V21"
+            />
+            <path
+              fill="currentColor"
+              d="M9 14L16 11L23 14V19Q16 26 9 19Z"
+            /></svg
+          >MaskScope</strong
+        >
+        <span class="chip">Local processing</span
+        ><button id="help" aria-haspopup="dialog">How to use</button
+        ><button id="about" aria-label="Project" data-i="info">
+          <span>Project</span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <div class="title">
+        <div>
+          <small>COMPUTER VISION LAB</small>
+          <h1>Face mask detection</h1>
+        </div>
+      </div>
+      <section class="inputs">
+        <div class="actions">
+          <button id="upload" data-i="upload">Upload image</button>
+          <button id="movie" data-i="film">Upload video</button>
+          <input hidden type="file" id="file" accept="image/*" />
+          <input hidden type="file" id="clip" accept="video/*" />
+        </div>
+        <div class="devices">
+          <select id="device" aria-label="Camera source">
+            <option value="auto">Default camera</option>
+            <option value="user">Front camera</option>
+            <option value="environment">Rear camera</option>
+          </select>
+          <button class="primary" id="camera" data-i="camera">
+            Start camera
+          </button>
+        </div>
+        <button hidden id="network" data-i="link">IP camera</button>
+      </section>
+      <dialog id="connect">
+        <form id="networkForm" autocomplete="off">
+          <small>LIVE VIDEO</small>
+          <h2>Connect a network camera</h2>
+          <p id="formats">
+            Use a direct RTSP or HTTP(S) MJPEG feed from a trusted camera on
+            your local network. Use its private IPv4 address.
+          </p>
+          <label for="address">Stream URL</label>
+          <input
+            id="address"
+            type="url"
+            required
+            maxlength="2048"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="http://192.168.1.20:8080/video"
+          />
+          <p>
+            Enter the video feed from your camera manual. A dashboard or pairing
+            link will not work. Avoid credentials in the URL.
+          </p>
+          <div class="actions">
+            <button type="button" id="cancel">Cancel</button
+            ><button type="submit" class="primary">Connect</button>
+          </div>
+        </form>
+      </dialog>
+      
+<div class="downloads">
+<span>Runs in this browser. The first mask check loads about 100 MB of models and runtime.</span>
+<a href="https://github.com/vijayassrao/FaceMask_Detection/releases/latest/download/MaskScope-Desktop.zip">Desktop ZIP</a>
+<a href="https://github.com/vijayassrao/FaceMask_Detection/releases/latest/download/MaskScope-Live-v2.1.apk">Android APK</a>
+</div>
+<div class="layout">
+        <section>
+          <div class="bar">
+            <b data-i="scan">Preview</b
+            ><button id="demo" data-i="reset">Load sample</button>
+          </div>
+          <div id="stage">
+            <canvas
+              id="view"
+              width="1152"
+              height="648"
+              aria-label="Analyzed frame"
+            ></canvas
+            ><video hidden muted playsinline id="video"></video>
+          </div>
+          <div class="bar" id="playback" hidden>
+            <button id="play">Pause</button
+            ><input
+              type="range"
+              min="0"
+              max="1000"
+              value="0"
+              aria-label="Video position"
+              id="seek"
+            /><button id="stop">Stop</button>
+          </div>
+          <div class="bar meta">
+            <span id="source">Campus sample</span><span id="size"></span
+            ><span id="status" role="status">Loading…</span>
+          </div>
+          <div class="bar exports">
+            <button id="save" data-i="download">Save frame</button
+            ><button id="csv" data-i="table">Export CSV</button>
+          </div>
+        </section>
+        <aside>
+          <section class="panel">
+            <div class="bar">
+              <b data-i="chart">Frame results</b><span id="latency"></span>
+            </div>
+            <div class="summary"><span id="total">–</span> faces detected</div>
+            <div id="meter"></div>
+            <div id="stats"></div>
+          </section>
+          <section class="panel">
+            <div class="bar"><b data-i="settings">Analysis settings</b></div>
+            <div class="modes">
+              <button id="mask" aria-pressed="true">Mask check</button
+              ><button id="count" aria-pressed="false">Count only</button>
+            </div>
+            <label
+              >Face confidence <output id="value">70%</output
+              ><input
+                aria-label="Minimum face confidence"
+                id="threshold"
+                type="range"
+                min="20"
+                max="99"
+                value="70"
+            /></label>
+            <label
+              >Show labels & boxes<input id="labels" type="checkbox" checked
+            /></label>
+            <label>Pixelate faces<input id="privacy" type="checkbox" /></label>
+            <p id="warning" hidden>
+              Only detected regions are obscured. Review before sharing.
+            </p>
+          </section>
+        </aside>
+      </div>
+      <footer>
+        Use the desktop tool for network streams.<span
+          >YuNet &nbsp; / &nbsp; SigLIP</span
+        >
+      </footer>
+    </main>
+    <dialog id="details">
+      <form method="dialog"><button>Close</button></form>
+      <small>PROJECT NOTES</small>
+      <h2>From campus to camera</h2>
+      <p>
+        Built in 2021 at Canara Engineering College by Vijaya S Rao, Kannika V
+        Prabhu, Kishan Kumar Shetty and Monteiro Avelino Anil with Assistant
+        Prof. Geethalaxmi. This edition uses YuNet and a fine-tuned SigLIP model
+        in place of the 2021 pipeline.
+      </p>
+      <p>
+        OpenCV locates faces. The slider filters these detections. SigLIP scores
+        each crop. Scores below 80% for both classes appear as “Review”. Count
+        only skips classification.
+      </p>
+      <p>
+        Each result describes one frame, up to 32 faces. The sample is
+        AI-generated. Lighting, pose and obstructions can affect predictions.
+        This tool cannot assess mask fit or safety.
+      </p>
+      <p>
+        Frames go to the local Python process for inference. No frames are saved
+        by the app unless you download them.
+      </p>
+      <a
+        href="https://github.com/vijayassrao/FaceMask_Detection"
+        target="_blank"
+        rel="noopener"
+        >View source and research ↗</a
+      >
+    </dialog>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="guideHead">
+        <div>
+          <small>MASKSCOPE LIVE · 2.1</small>
+          <h2 id="guideTitle">How to use</h2>
+        </div>
+        <form method="dialog"><button>Close</button></form>
+      </div>
+      <div class="topics">
+        <details open>
+          <summary>Find your way around</summary>
+          <p>
+            Pick a source at the top. The preview shows the frame being
+            analysed. Find <strong>Frame results</strong> and
+            <strong>Analysis settings</strong> on the right, or scroll down on a
+            phone. Save buttons are just below the preview.
+          </p>
+          <p>
+            Try <strong>Load sample</strong> with Mask check and 70% face
+            confidence. Look for two green boxes and one red box. Selecting
+            another source replaces the preview. Save any frame you want to keep
+            first.
+          </p>
+          <button data-jump="demo">Find the sample button</button>
+        </details>
+        <details>
+          <summary>Upload an image or video</summary>
+          <p>
+            Select <strong>Upload image</strong> for a photo or
+            <strong>Upload video</strong> for a recording. Choose a file and
+            analysis starts automatically. On a computer you can also drop it
+            onto the preview.
+          </p>
+          <p>
+            Video plays muted. Use <strong>Pause</strong>, drag the time slider
+            to inspect a moment, then select <strong>Resume</strong>. Stop
+            returns to the sample. Slow devices skip frames. If a file fails to
+            open, try a JPEG photo or an H.264 MP4 video.
+          </p>
+          <button data-jump="upload">Find uploads</button>
+        </details>
+        <details>
+          <summary>Start or switch cameras</summary>
+          <p>
+            Choose <strong>Default camera</strong>, then
+            <strong>Start camera</strong>. Allow camera access when asked. Open
+            the camera list again to select a specific device. Switching starts
+            the new camera immediately when a camera is active.
+          </p>
+          <p>
+            Try Front camera for a selfie or Rear camera for a scene. Plug in a
+            USB webcam or capture adapter before opening the list. Only devices
+            your system exposes as cameras appear. Use
+            <strong>Stop camera</strong> to release it. Pause freezes the
+            preview but keeps the camera open.
+          </p>
+          <button data-jump="device">Find camera selector</button>
+        </details>
+        <details>
+          <summary>Connect an IP camera or dashcam</summary>
+<span hidden class="platformFormats"></span><p>For RTSP or MJPEG, download the desktop ZIP below the source controls and follow its README. Android also supports MJPEG. In this browser, choose a webcam or upload a dashcam recording.</p>
+<button data-jump="movie">Find video upload</button></details>
+        <details>
+          <summary>Read scores and adjust detection</summary>
+          <p>
+            <strong>Mask check</strong> shows green for Mask, red for No mask
+            and amber for Review when neither score reaches 80%. The percentage
+            is a model score. It cannot confirm fit or protection.
+          </p>
+          <p>
+            <strong>Face confidence</strong> filters boxes before
+            classification. Lower it for missed faces or raise it to reduce
+            false boxes. <strong>Count only</strong> skips mask classification
+            and shows blue detection scores. Counts cover one frame, up to 32
+            faces. The time in ms is processing time.
+          </p>
+          <button data-jump="threshold">Find analysis settings</button>
+        </details>
+        <details>
+          <summary>Pixelate and export</summary>
+          <p>
+            Pause a recording at the moment you want. Toggle
+            <strong>Show labels &amp; boxes</strong> or
+            <strong>Pixelate faces</strong>. Check every visible face because
+            missed detections stay visible.
+          </p>
+          <p>
+            <strong>Save frame</strong> downloads the displayed PNG.
+            <strong>Export CSV</strong> saves box coordinates and scores for
+            that frame. Neither button exports a complete video.
+            <span class="savePlace"></span>
+          </p>
+          <button data-jump="save">Find exports</button>
+        </details>
+        <details>
+          <summary>Fix common problems</summary>
+          <p>
+            <strong>Camera unavailable?</strong> Close other apps using the
+            camera. <span class="permission"></span> Retry Default camera.
+          </p>
+          <p>
+            <strong>No faces?</strong> Move closer, improve lighting and face
+            the camera. Try the sample to check the model.
+          </p>
+          <p>
+            <strong>Stream unavailable?</strong> Check the network, IP, port,
+            path and supported format. A camera login page is not a video feed.
+            Do not disable camera security to connect.
+          </p>
+          <p>
+            <strong>Slow preview?</strong> Try Count only, fewer faces or a
+            lower-resolution feed. Keep the app visible during live use.
+          </p>
+          <button data-jump="count">Find Count only</button>
+        </details>
+      </div>
+    </dialog>
+  </body>
+</html>
