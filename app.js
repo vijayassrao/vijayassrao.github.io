@@ -119,9 +119,9 @@ let collection=docs,selected
 function showFile(key,group=docs){
  collection=group;selected=key
  const title=group[key],img=$('.paper img')
- img.alt=title;img.src='assets/'+(group===docs||group===certificates?'proof/':'')+key+'.png'
+ img.alt=title;img.src='assets/'+(group===docs||group===certificates?'proof/':'')+key+(group===shots?'-1748.jpg':'.png')
  if(group===certificates)selectCertificate(key)
- $('#caption').textContent=title
+ $('#caption').textContent=title+(group===shots?' · Swara 1.7.48 (browser reference)':'')
  $('.pager span').textContent=(Object.keys(group).indexOf(key)+1)+' / '+Object.keys(group).length
  if(!viewer.open)viewer.showModal()
  $('.paper').classList.remove('big');$('#zoom').textContent='＋'
@@ -200,7 +200,7 @@ document.addEventListener('visibilitychange',syncSound)
 all('[data-film]').forEach(b=>b.onclick=()=>{
  const file='assets/swara'+b.dataset.film
  if(!video.src.endsWith(file+'.mp4')){
-  video.poster=file+'.jpg';video.src=file+'.mp4'
+  video.poster=file+(b.dataset.film==='4'?'-1748.jpg':'.jpg');video.src=file+'.mp4'
   if(!window.still)video.animate([{transform:'perspective(800px) rotateY(-25deg) scale(.85)',opacity:.2},{}],{duration:450})
  }
  all('[data-film]').forEach(t=>t.setAttribute('aria-pressed',t===b))
