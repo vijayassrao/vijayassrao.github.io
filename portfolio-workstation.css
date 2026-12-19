@@ -129,3 +129,37 @@
   #contact .inner{display:flex;flex-direction:column;gap:13px;margin-block:auto;padding:clamp(16px,4vw,28px);}
   #contact .inner>h2{align-self:auto;}
 }
+
+
+/* Projects: one type scale, padded cards and controls attached to their projects. */
+#projects {--project-title:#eef8f2;--project-body:#c9dbd4;--project-label:#a9d7c7;--project-pad:clamp(16px,1.55vw,24px);}
+#projects .title{gap:12px 20px;align-items:baseline;flex-wrap:wrap}
+#projects .title h2{margin:0;line-height:1.04}
+#projects .activeTitle{margin:clamp(23px,3vw,38px) 0 13px;color:var(--project-label);font:650 .84rem/1.4 Inter,system-ui,sans-serif;letter-spacing:.07em}
+#projects :is(.grid,.cyberPair,.personalPair){gap:14px}
+#projects :is(.current,.grid article,.siteRepo){min-width:0;box-sizing:border-box}
+#projects :is(.current,.grid article .copy,.siteRepo) :is(h3,small,p){max-width:none;overflow-wrap:anywhere}
+#projects :is(.current,.grid article .copy,.siteRepo) small{display:block;margin:0 0 6px;color:var(--project-label);font:650 .78rem/1.45 Inter,system-ui,sans-serif;letter-spacing:.025em;text-transform:none}
+#projects :is(.current,.grid article .copy,.siteRepo) h3{margin:0;color:var(--project-title);font:700 clamp(1.12rem,1.55vw,1.36rem)/1.22 Inter,system-ui,sans-serif;letter-spacing:-.025em}
+#projects :is(.current,.grid article .copy,.siteRepo) p{max-width:67ch;margin:8px 0 0;color:var(--project-body);font:400 .94rem/1.58 Inter,system-ui,sans-serif}
+#projects .grid article .copy{padding:var(--project-pad);min-width:0}
+#projects .current{align-items:flex-start;padding:var(--project-pad)}
+#projects .current>div,#projects .siteRepo>div{min-width:0}
+#projects .siteRepo{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:var(--project-pad);background:#10261f;border:1px solid #416455;border-radius:9px}
+#projects .siteRepo+.siteRepo{margin-top:14px}
+#projects .siteRepo>.projectLinks{margin-top:0}
+#projects .projectLinks,#projects .projectLinks.repoActions{gap:8px 10px;align-items:flex-start;justify-content:flex-start;max-width:100%}
+#projects .projectLinks>:is(.projectTool,.clone,a.link){max-width:100%;box-sizing:border-box}
+#projects .projectLinks :is(.projectTool>summary,.clone,a.link){min-height:44px;padding:8px 12px;box-sizing:border-box;border-radius:6px;margin:0;font:650 .84rem/1.25 Inter,system-ui,sans-serif;white-space:normal}
+#projects .projectLinks :is(a.link,.clone){background:#112a23;border:1px solid #527c6c;color:#d6f1e5}
+#projects .projectLinks :is(.projectOption,summary){overflow-wrap:anywhere}
+#projects .projectLinks .projectOption{min-height:44px;font-size:.875rem}
+#projects .projectLinks :is(summary,a,button):focus-visible{outline:2px solid #d8ffe2;outline-offset:2px}
+@media(max-width:650px){
+  #projects .grid article{grid-template-columns:minmax(0,1fr)}
+  #projects .grid article .art{min-height:0}
+  #projects .grid article .art img{display:block;width:100%;height:clamp(126px,42vw,188px);min-height:0;object-fit:cover}
+  #projects .current{flex-wrap:wrap}
+  #projects .current>div{flex:1 1 100%}
+  #projects .current .capture,#projects .current>img{max-width:100%}
+}
