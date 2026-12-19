@@ -1,0 +1,20 @@
+CAREER DESK – SHARE THIS STARTER KIT, NOT YOUR PERSONAL RECORDS
+
+1. Open your own personal ChatGPT Dot on a desktop browser: https://chatgpt.com/dots
+2. Attach START-HERE-Job-Search-Setup.md and the clean website template ZIP.
+3. Send this message:
+   Set up my private job-search assistant using these attachments.
+   Follow the onboarding document one question at a time.
+   Do not submit applications or publish private data until I approve
+   my profile and settings.
+4. The assistant will guide you through the profile, private GitHub repository,
+   app connections, website, and recurring task setup. It will request only
+   relevant details and required permissions.
+5. Follow its instructions, confirm the private repository and owner-only
+   website. Never provide passwords, access tokens, or raw identification
+   documents in chat.
+
+A compatible plan, region, account and enabled tools are necessary for
+the full hosted site plus automated background workflow. Free ChatGPT
+can help with profile, drafts and manual research; it cannot be assumed
+to support this complete automation and hosting setup.

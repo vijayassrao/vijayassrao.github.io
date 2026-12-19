@@ -1,0 +1,13 @@
+.openai/hosting.json
+dist/
+node_modules/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pdf
+Candidate Profile.md
+private-data/
+records.local.json
+reports.local.json

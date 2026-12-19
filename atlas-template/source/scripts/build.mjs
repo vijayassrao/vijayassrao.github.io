@@ -1,0 +1,12 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
+const read=f=>fs.readFileSync(path.join(root,f),"utf8");
+const html=read("worker/dashboard.html");
+const src="const TEMPLATE="+JSON.stringify(html)+";\nconst INITIAL=[];\nconst INITIAL_REPORTS=[];\n"+read("worker/handler.js");
+const manifest=JSON.parse(read(".openai/hosting.json"));
+if(!/^appgprj_[A-Za-z0-9]+$/.test(manifest.project_id)||manifest.r2!=="RECORDS")throw Error("Register your own private Site, then provide project_id and r2 binding RECORDS.");
+fs.mkdirSync(path.join(root,"dist/server"),{recursive:true});fs.mkdirSync(path.join(root,"dist/.openai"),{recursive:true});
+fs.writeFileSync(path.join(root,"dist/server/index.js"),src);fs.writeFileSync(path.join(root,"dist/.openai/hosting.json"),JSON.stringify(manifest,null,2));
+console.log("Worker built");
