@@ -678,7 +678,7 @@ button,select,input {border-radius:5px;} :is(td,th) {font-variant-numeric:tabula
       <circle cx="28" cy="24" r="2" /></svg
     ><strong>WireAtlas · Demo</strong
     ><small class="push" id="locationLabel">● &nbsp; Sample mode</small>
-    ><button id="helpBtn" data-help="" aria-haspopup="dialog">? Help</button></header>
+    <button id="helpBtn" data-help="" aria-haspopup="dialog">? Help</button></header>
   <div id="notice">
     <strong>Browser demo:</strong> work with pre-analyzed synthetic drawings. Nothing is uploaded.
     For your own PDFs or images, <a href="https://github.com/vijayassrao/wireatlas#run-locally">run the full tool locally</a>.
@@ -695,7 +695,7 @@ button,select,input {border-radius:5px;} :is(td,th) {font-variant-numeric:tabula
     <div class="wa-source wa-pane" role="region" aria-labelledby="wa-source-title">
       <p class="wa-kicker">01 · Source</p><h2 id="wa-source-title">Choose a sample</h2>
       <div class="wa-source-actions"><button id="demo">Training panels</button>
-    ><button id="split" class="primary">Try linked pages</button></div>
+    <button id="split" class="primary" aria-haspopup="dialog">Try linked pages</button></div>
       <hr class="wa-source-rule">
       <p class="wa-kicker">Review files</p>
       <div class="wa-review-actions"><button id="save" class="push" disabled>Save review</button>
@@ -1569,7 +1569,7 @@ button,select,input {border-radius:5px;} :is(td,th) {font-variant-numeric:tabula
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     };
-    async function load(linked = false) {
+    async function load(linked = false, trigger = null) {
       if (busy || ((dirty || draft) && !confirm("Discard current edits and open a sample?")))
         return;
       busy = true;
@@ -1581,6 +1581,7 @@ button,select,input {border-radius:5px;} :is(td,th) {font-variant-numeric:tabula
         const samples = await getSamples();
         const title = linked ? "Linked pages.pdf" : "Training panels.pdf";
         if (linked) {
+          $("message").textContent = "Choose pages in the open dialog, then select Trace selected.";
           const picked = await pickPages(samples.inventory, true);
           if (!picked) { $("message").textContent = previous; return; }
           pages = picked.map(({number,group}) => ({
@@ -1628,9 +1629,10 @@ button,select,input {border-radius:5px;} :is(td,th) {font-variant-numeric:tabula
         $("demo").disabled = $("split").disabled = false;
         $("save").disabled = !pages.length;
         document.querySelector(".panels").inert = false;
+        trigger?.focus({ preventScroll: true });
       }
     }
-    $("split").onclick = () => load(true);
+    $("split").onclick = (event) => load(true, event.currentTarget);
     $("demo").onclick = () => load();
     // The GitHub guide is also the local article source. Render only the
     // headings, steps and inline emphasis used by this guide, as text nodes.
