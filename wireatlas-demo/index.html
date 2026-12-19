@@ -596,7 +596,22 @@
     #learn[hidden] {
       display: none;
     }
-  </style>
+  
+/* Premium Site Design v1: visual presentation only. */
+
+h1 {letter-spacing:-.05em;text-wrap:balance;} h2 {letter-spacing:-.025em;line-height:1.2;}
+:is(a,button,input,summary,select):focus-visible {outline:2px solid var(--accent,#a6e2bd);outline-offset:3px;}
+@media(prefers-reduced-motion:reduce){:where(a,button){transition:none!important;}}
+
+:root {--accent:#077365}
+body {background:#eef2ee;color:#1a3036;font:15px/1.55 system-ui,sans-serif;}
+header {background:#142b2c;min-height:64px;box-shadow:inset 0 -1px #698372;} header small {color:#b5d8cc;} 
+main {margin-top:clamp(16px,3vw,34px);} h1 {font-size:clamp(23px,3vw,36px);font-weight:700;}
+aside,section,dialog {border-color:#aebfb8;border-radius:7px;}
+.bar,.tools {gap:8px;} .bar {background:#f3f7f4;}
+button,select,input {border-radius:5px;} :is(td,th) {font-variant-numeric:tabular-nums;}
+
+</style>
   <header>
     <svg
       width="32"
