@@ -547,3 +547,23 @@ select {
 .downloads{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 18px;font-size:13px;color:var(--muted)}
 .downloads span{margin-right:auto}
 .downloads a{font-weight:650}
+
+/* Premium Site Design — Layout edition; behavior unchanged. */
+
+body{background:#eef4ef;--line:#c1d2c8;color:#19342d;--muted:#496257;}
+main{width:min(1320px,94%);}
+.title{border-left:2px solid #488576;padding-left:clamp(11px,1.7vw,24px);margin-block:clamp(24px,4vw,42px) 19px;}
+h1{font-size:clamp(31px,4.5vw,57px);letter-spacing:-.055em;}
+section,dialog{border-radius:6px;box-shadow:none;}
+main>.inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) auto;gap:12px;padding:13px;background:#f9fcfa;}
+main>.inputs .actions,main>.inputs .devices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0;}
+main>.inputs .devices select{min-width:0;width:100%;}
+main>.inputs :is(button,select){min-width:0;min-height:42px;}
+.layout{grid-template-columns:minmax(0,1fr) minmax(270px,28%);gap:15px;}
+.layout>section .bar{background:#f4f9f5;}
+.layout aside{gap:12px;}
+.downloads{margin-block:9px 16px;}
+:where(a,button,input,select,summary):focus-visible{outline:2px solid #087465;outline-offset:3px;}
+@media(max-width:910px){.layout{grid-template-columns:1fr;}main>.inputs{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:720px){main>.inputs{grid-template-columns:1fr;}main>.inputs .actions,main>.inputs .devices{flex-basis:auto;width:100%;}main>.inputs button{padding-inline:5px;}}
+
