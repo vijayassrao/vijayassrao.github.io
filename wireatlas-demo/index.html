@@ -611,8 +611,60 @@ aside,section,dialog {border-color:#aebfb8;border-radius:7px;}
 .bar,.tools {gap:8px;} .bar {background:#f3f7f4;}
 button,select,input {border-radius:5px;} :is(td,th) {font-variant-numeric:tabular-nums;}
 
-</style>
-  <header>
+
+    /* Workbench layout: source rail, full-width drawing, results below. */
+    body {background:#edf2f5;color:#172b39;font-family:system-ui,sans-serif}
+    .wa-masthead {max-width:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+      padding:14px max(16px,calc((100% - 1530px)/2));background:#112637;color:#f1f7fa;border-bottom:2px solid #64bea8}
+    .wa-masthead strong {font-size:20px;letter-spacing:-.04em}
+    .wa-masthead #locationLabel {margin-left:auto;color:#c9dbeb}
+    .wa-workbench {width:min(100%,1530px);max-width:1530px;margin:0 auto;padding:16px;display:grid;
+      grid-template-columns:224px minmax(0,1fr);gap:18px;align-items:start}
+    .wa-workbench > *, .wa-stage > *, .wa-source {min-width:0}
+    .wa-pane {background:#fff;border:1px solid #aebfca;border-radius:10px;padding:14px}
+    .wa-source h2,.wa-display h2 {margin:0;font-size:17px}
+    .wa-kicker {color:#315a67;font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;margin:0 0 4px}
+    .wa-masthead button,.wa-workbench button,.wa-workbench select {min-height:38px}
+    .wa-workbench button.primary {background:#08634f;color:white;border-color:#08634f}
+    .wa-workbench button.primary:hover {background:#084b3d}
+    .wa-source-actions,.wa-review-actions {display:grid;gap:7px}
+    .wa-source-actions > *, .wa-review-actions > * {width:100%;margin:0;white-space:normal}
+    .wa-source-actions {margin-top:12px}
+    .wa-review-actions {margin-top:0}
+    .wa-source-rule {border:0;border-top:1px solid #c6d3db;margin:18px 0 13px}
+    .wa-stage {display:grid;gap:12px}
+    .wa-stage .wa-sheet-heading {display:grid;padding:14px 16px;background:#142b3d;color:#fff;border-radius:10px}
+    .wa-sheet-heading .wa-kicker {color:#9ce1cf}
+    .wa-stage #name {color:inherit;margin:0;overflow-wrap:anywhere;line-height:1.24;font-size:clamp(21px,3vw,32px)}
+    .wa-stage #summary {color:#c9dbe8;margin-top:3px}
+    .wa-stage #message {margin:0;padding:0}
+    .wa-stage #message:empty {display:none}
+    .wa-stage .panels {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+    .wa-stage .panels > :is(section,aside) {min-width:0;padding:0;border:1px solid #aebfca;box-shadow:none;border-radius:10px}
+    .wa-display {overflow:hidden}
+    .wa-display .wa-panel-label {padding:11px 12px 2px}
+    .wa-display > .bar,.wa-display > footer,.wa-stage aside > .bar {gap:7px;flex-wrap:wrap}
+    .wa-stage #view {min-height:320px;height:clamp(320px,56vh,650px);background-color:#dce7ec;
+      background-image:linear-gradient(#819fae33 1px,transparent 1px),linear-gradient(90deg,#819fae33 1px,transparent 1px);
+      background-size:24px 24px;border-top:1px solid #b7c8d1;border-bottom:1px solid #b7c8d1}
+    .wa-stage #list {max-height:350px;overflow:auto}
+    .wa-stage aside .bar h2 {color:#142b3d;font-size:17px}
+    :where(.wa-masthead,.wa-workbench) :is(button,select,input,a):focus-visible {outline:3px solid #00769d;outline-offset:2px}
+    .wa-masthead button:focus-visible {outline-color:#9de9d6}
+    @media (max-width:740px) {
+      .wa-workbench {grid-template-columns:minmax(0,1fr);padding:10px;gap:10px}
+      .wa-source {padding:10px}
+      .wa-source-actions,.wa-review-actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+      .wa-source-actions .primary {grid-column:1/-1}
+      .wa-workbench button,.wa-workbench select {min-height:44px}
+      .wa-stage #view {height:clamp(290px,43vh,475px);min-height:290px}
+      .wa-stage .bar #search {flex:1 1 160px;min-width:0}
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .wa-workbench *, .wa-masthead * {animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+    }
+  </style>
+  <header class="wa-masthead">
     <svg
       width="32"
       height="32"
@@ -626,10 +678,7 @@ button,select,input {border-radius:5px;} :is(td,th) {font-variant-numeric:tabula
       <circle cx="28" cy="24" r="2" /></svg
     ><strong>WireAtlas · Demo</strong
     ><small class="push" id="locationLabel">● &nbsp; Sample mode</small>
-    ><button id="helpBtn" data-help="" aria-haspopup="dialog">? Help</button>
-    ><button id="demo">Training panels</button>
-    ><button id="split" class="primary">Try linked pages</button>
-  </header>
+    ><button id="helpBtn" data-help="" aria-haspopup="dialog">? Help</button></header>
   <div id="notice">
     <strong>Browser demo:</strong> work with pre-analyzed synthetic drawings. Nothing is uploaded.
     For your own PDFs or images, <a href="https://github.com/vijayassrao/wireatlas#run-locally">run the full tool locally</a>.
@@ -642,18 +691,53 @@ button,select,input {border-radius:5px;} :is(td,th) {font-variant-numeric:tabula
       ×
     </button>
   </div>
-  <main>
-    <p id="message" role="status"></p>
-    <div class="tools">
-      <h1 id="name">Loading sample…</h1>
-      <small id="summary"></small
-      ><button id="save" class="push" disabled>Save review</button>
-      <button id="exportCsv">↓ &nbsp; Export CSV</button>
+  <main class="wa-workbench">
+    <div class="wa-source wa-pane" role="region" aria-labelledby="wa-source-title">
+      <p class="wa-kicker">01 · Source</p><h2 id="wa-source-title">Choose a sample</h2>
+      <div class="wa-source-actions"><button id="demo">Training panels</button>
+    ><button id="split" class="primary">Try linked pages</button></div>
+      <hr class="wa-source-rule">
+      <p class="wa-kicker">Review files</p>
+      <div class="wa-review-actions"><button id="save" class="push" disabled>Save review</button>
+      <button id="exportCsv">↓ &nbsp; Export CSV</button></div>
     </div>
-    <div class="panels">
-      <aside>
+    <div class="wa-stage">
+      <p id="message" role="status"></p>
+      <div class="wa-sheet-heading">
+        <p class="wa-kicker">Active drawing</p>
+        <h1 id="name">Loading sample…</h1><small id="summary"></small>
+      </div>
+      <div class="panels">
+      <section class="wa-display" aria-labelledby="wa-drawing-title">
+        <div class="wa-panel-label"><p class="wa-kicker">02 · Inspect</p><h2 id="wa-drawing-title">Drawing viewer</h2></div>
         <div class="bar">
-          <h2>Connections</h2>
+          <select id="page" aria-label="Page"></select
+          ><small id="mode"></small
+          ><button id="minus" aria-label="Zoom out">−</button
+          ><span id="zoom"></span
+          ><button id="plus" aria-label="Zoom in">+</button
+          ><button id="fit">Fit</button><button id="grid">Grid</button>
+        </div>
+        <div id="view">
+          <svg id="sheet" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <footer>
+          <span id="info"></span
+          ><button id="focusRoute" class="push">Locate</button
+          ><button id="edit">Edit</button
+          ><button id="add" class="primary">+ Trace</button>
+        </footer>
+        <div id="links" hidden></div>
+        <div id="drawHint" hidden>
+          Click the start, bends and end. Drag to pan.
+          <button class="contextHelp" data-help="draw a missed">
+            Tracing help</button
+          ><button id="undo">Undo</button> <button id="finish">Finish</button>
+        </div>
+      </section>
+      <aside aria-label="Trace results">
+        <div class="bar">
+          <div><p class="wa-kicker">03 · Review</p><h2>Connections</h2></div>
           <b id="count"></b
           ><input
             type="search"
@@ -691,38 +775,14 @@ button,select,input {border-radius:5px;} :is(td,th) {font-variant-numeric:tabula
           >
         </footer>
       </aside>
-      <section>
-        <div class="bar">
-          <select id="page" aria-label="Page"></select
-          ><small id="mode"></small
-          ><button id="minus" aria-label="Zoom out">−</button
-          ><span id="zoom"></span
-          ><button id="plus" aria-label="Zoom in">+</button
-          ><button id="fit">Fit</button><button id="grid">Grid</button>
-        </div>
-        <div id="view">
-          <svg id="sheet" xmlns="http://www.w3.org/2000/svg"></svg>
-        </div>
-        <footer>
-          <span id="info"></span
-          ><button id="focusRoute" class="push">Locate</button
-          ><button id="edit">Edit</button
-          ><button id="add" class="primary">+ Trace</button>
-        </footer>
-        <div id="links" hidden></div>
-        <div id="drawHint" hidden>
-          Click the start, bends and end. Drag to pan.
-          <button class="contextHelp" data-help="draw a missed">
-            Tracing help</button
-          ><button id="undo">Undo</button> <button id="finish">Finish</button>
-        </div>
-      </section>
-    </div>
+      </div>
     <small
       >Drag to pan · Use + and − to zoom · Save review includes page images and
       traces. Keep the file private.</small
     >
-  </main>
+  
+    </div>
+</main>
   <dialog id="helpCenter" aria-labelledby="helpTitle">
     <div class="helpHead">
       <div>
