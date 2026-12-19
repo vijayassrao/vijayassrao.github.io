@@ -547,3 +547,16 @@ select {
 .downloads{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 18px;font-size:13px;color:var(--muted)}
 .downloads span{margin-right:auto}
 .downloads a{font-weight:650}
+
+/* Premium Site Design v1: visual presentation only. */
+
+h1 {letter-spacing:-.05em;text-wrap:balance;} h2 {letter-spacing:-.025em;line-height:1.2;}
+:is(a,button,input,summary,select):focus-visible {outline:2px solid var(--accent,#a6e2bd);outline-offset:3px;}
+@media(prefers-reduced-motion:reduce){:where(a,button){transition:none!important;}}
+
+:root{--accent:#006a5d;}
+body{background:#edf3ef;--line:#c4d2cb;--muted:#465e58;color:#19322d;}
+header{background:#f9fcfa;border-color:#afc6bc;} section,dialog{border-radius:7px;box-shadow:none;}
+.title{margin-top:clamp(26px,4vw,44px);} small{letter-spacing:.08em;}
+.bar{gap:12px;background:#f6faf7;} .summary span {font-variant-numeric:tabular-nums;}
+button{border-radius:5px;} .modes{border-radius:6px;}

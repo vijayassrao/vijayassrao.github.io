@@ -327,6 +327,17 @@ label textarea {
   }
 }
 @media (max-width: 410px) {header strong {font-size: 16px; gap: 3px;white-space:nowrap} header img {width:28px} } @media(max-width:350px){header img{display:none}}
+
+/* Premium Site Design v1: visual presentation only. */
+
+h1 {letter-spacing:-.05em;text-wrap:balance;} h2 {letter-spacing:-.025em;line-height:1.2;}
+:is(a,button,input,summary,select):focus-visible {outline:2px solid var(--accent,#a6e2bd);outline-offset:3px;}
+@media(prefers-reduced-motion:reduce){:where(a,button){transition:none!important;}}
+
+:root{--accent:#9edbc3;--green:#a8ebc7;--edge:#486265;--mute:#bed0d3;}
+body{background:#112024;color:#f1f7f7;max-width:1040px;} header{border-bottom:1px solid var(--edge);margin-bottom:clamp(14px,3vw,28px);}
+button,select,textarea {border-radius:5px;} .filters {gap:8px;} #stats {font-variant-numeric:tabular-nums;}
+
 </style>
   </head>
   <body>
