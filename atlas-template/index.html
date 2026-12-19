@@ -2,6 +2,22 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A reusable clean template for a private personal job search assistant."><title>Atlas Career Desk | Starter template</title>
 <style>
 :root{color-scheme:dark;--bg:#101820;--panel:#172733;--ink:#eaf6fa;--muted:#a4bdc9;--accent:#66e4bf;--line:#2d4551}*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 90% 5%,#1c4c4b 0%,var(--bg) 46%);min-height:100vh}main{max-width:1080px;margin:auto;padding:clamp(18px,5vw,64px)}a{color:var(--accent)}h1{font-size:clamp(42px,7vw,78px);line-height:1.02;letter-spacing:-.045em;margin:.55rem 0 1rem}h2{font-size:clamp(23px,3vw,31px);letter-spacing:-.02em;margin:1.8rem 0 .7rem}.flag{font-size:12px;font-weight:750;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}.lead{font-size:clamp(16px,2.3vw,20px);max-width:740px;color:var(--muted)}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:1.7rem 0}.btn{display:inline-block;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 18px;text-decoration:none;font-weight:700}.btn.primary{color:#072921;background:var(--accent);border-color:var(--accent)}.btn:hover,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}.card,.steps,.notice{padding:20px;border-radius:16px;background:#172733d9;border:1px solid var(--line)}.card strong{display:block;font-size:18px;margin-bottom:.4rem}.card p,.steps li{color:var(--muted)}.card p{margin:0}.steps ol{padding-left:1.6rem}.steps li{padding:.5rem .4rem}.notice{margin:1.4rem 0;border-color:#397b69}.notice strong{color:var(--accent)}code{background:#0e202a;border:1px solid var(--line);padding:.2rem .4rem;border-radius:6px;overflow-wrap:anywhere}.prompt{display:block;margin:.7rem 0;padding:1rem;background:#0d2029;border:1px solid var(--line);border-radius:12px}.footer{margin-top:2rem;font-size:14px;color:var(--muted)}a:focus-visible{outline:2px solid var(--accent)}@media(max-width:500px){.actions .btn{width:100%;text-align:center}.steps,.card,.notice{padding:16px}}
+
+/* Atlas public starter: editorial layout aligned with the blank dashboard. */
+:root{color-scheme:light;--bg:#f7f6f0;--panel:#fffef9;--ink:#19352d;--muted:#50665a;--accent:#215d48;--line:#cddacf}
+body{background:var(--bg)}
+main{max-width:1050px;padding:clamp(1.2rem,5vw,4rem)}
+h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(2.7rem,7vw,5.25rem);line-height:1.01;letter-spacing:-.055em}
+h2{font-size:clamp(1.4rem,4vw,2rem);letter-spacing:-.04em}
+.flag{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.07em}
+.lead{max-width:59ch;color:var(--muted)}
+.card,.steps,.notice{background:var(--panel);border-color:var(--line);border-radius:9px}
+.notice{border-inline-start:3px solid #597e69}
+.btn{border-radius:7px;min-height:44px}
+.btn.primary{background:#215d48;color:#fff;border-color:#215d48}
+.btn:focus-visible,a:focus-visible{outline:3px solid #176e54;outline-offset:3px}
+code{color:#204939}
+@media(max-width:480px){.actions{gap:.5rem}.actions .btn{flex:1 1 100%;text-align:center}}
 </style></head><body><main>
 <a href="/">← Portfolio</a><p class="flag">Reusable starter project · Source download</p>
 <h1>Atlas Career Desk<span style="color:var(--accent)">.</span></h1><p class="lead">Build an owner-only job search dashboard for yourself: organize applications, compare compensation, review documents, track recruiter responses and plan interviews.</p>

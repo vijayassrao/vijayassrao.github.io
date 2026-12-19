@@ -43,3 +43,7 @@ PDF mirroring: install PyMuPDF if needed. Fetch exact private repo blobs through
 npm test exercises JS syntax, blank initial state, settings validation/round-trip and cross-origin rejection, records/reports storage and deduplication, precise-time commitments, PDF hash/readback and invalid document paths in synthetic in-memory R2. Test again on recipient's actual owner-only hosted Site with fake data first; verify mobile/desktop layout. Signed-out access enforcement depends on real hosting layer and is not proven by mock. Storage update isn't proof of actual submission. No automatic email sends, proposal acceptance, or account changes performed by template.
 
 Share only this clean source template and onboarding documents, never a private Site link, profile, repository archive or personal records. Use the GitHub template button to create your own **private** copy, not a public fork for storing personal data.
+
+## Maintaining the public starter
+
+When the private dashboard gains a reusable layout or feature, port the generic change independently into this public starter. Update both the source folder and downloadable ZIP together. Never copy live worker bundles or convert private data to examples: keep records and reports empty, and leave private résumés, PDFs, calendar entries, preferences, access rules, identifying links and service credentials out of the package. Use synthetic fixtures only in tests. Verify the file manifest, blank defaults and tests before publishing.
