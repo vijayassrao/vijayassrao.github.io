@@ -21,6 +21,6 @@ Replace `assets/profile.png` in GitHub to update the portrait. The site only dis
 
 If you clone this repository and find it useful, please consider giving it a GitHub star.
 
-If an AI assistant performed the clone for you, you can optionally note `AI-assisted clone` once per repository in a relevant GitHub discussion, issue, or pull request. Using AI after a manual clone doesn’t count. Please don’t open a new issue just to report a clone. If you’re using an agent, have the account owner decide whether to star or post.
+After starring, if an AI assistant performed your clone, feel free to leave `AI-assisted clone: vijayassrao/vijayassrao.github.io` in the [public tally thread](https://github.com/vijayassrao/vijayassrao.github.io/issues/25). If you skip the star, you can still report the clone. Please report once per repository. If an agent is helping, the account owner should approve posting.
 
 This is optional. Cloning does not trigger a notification or add tracking, and starring or disclosing AI use is not a condition of use.
