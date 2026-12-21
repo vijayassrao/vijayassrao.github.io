@@ -16,3 +16,11 @@ The three WebP files are renders of the computer for browsers without WebGL 2. I
 Illustrative photographs from Unsplash depict [masks](https://images.unsplash.com/photo-1586942593568-29361efcd571), [a city](https://images.unsplash.com/photo-1477959858617-67f85cf4f1df), [a shop](https://images.unsplash.com/photo-1441986300917-64674bd600d8), [code](https://images.unsplash.com/photo-1461749280684-dccba630e2f6) and [a circuit board](https://images.unsplash.com/photo-1518770660439-4636190af475).
 
 Replace `assets/profile.png` in GitHub to update the portrait. The site only displays it. Keep `Vijaya_S_Rao.vcf` in sync with public contact links. The headings use Outfit. Font licenses are in `assets/`.
+
+## Stars and AI-assisted use
+
+If you clone this repository and find it useful, please consider giving it a GitHub star.
+
+If you used an AI assistant to clone or work with this repo and want to let the maintainer know, you can write `AI-assisted use` in a relevant GitHub discussion, issue, or pull request. Please don’t open a new issue just to report a clone. If you’re using an agent, have the account owner decide whether to star or post.
+
+This is optional. Cloning does not trigger a notification or add tracking, and starring or disclosing AI use is not a condition of use.
