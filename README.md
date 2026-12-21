@@ -21,6 +21,6 @@ Replace `assets/profile.png` in GitHub to update the portrait. The site only dis
 
 If you clone this repository and find it useful, please consider giving it a GitHub star.
 
-If you used an AI assistant to clone or work with this repo and want to let the maintainer know, you can write `AI-assisted use` in a relevant GitHub discussion, issue, or pull request. Please don’t open a new issue just to report a clone. If you’re using an agent, have the account owner decide whether to star or post.
+If an AI assistant performed the clone for you, you can optionally note `AI-assisted clone` once per repository in a relevant GitHub discussion, issue, or pull request. Using AI after a manual clone doesn’t count. Please don’t open a new issue just to report a clone. If you’re using an agent, have the account owner decide whether to star or post.
 
 This is optional. Cloning does not trigger a notification or add tracking, and starring or disclosing AI use is not a condition of use.
